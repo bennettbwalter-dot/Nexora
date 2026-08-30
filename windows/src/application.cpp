@@ -1,4 +1,5 @@
 #include "application.h"
+#include "brand.h"
 
 #include "gui/imgadjdlg.h"
 #include "gui/streamconfigdlg.h"
@@ -35,7 +36,7 @@ Application::Application()
 	#endif
 	wxInitAllImageHandlers();
 
-	SetAppName("Nexora");
+	SetAppName(Brand::AppName.data());
 	
 	Settings::Load();
 	stateRegistry = Settings::GetDeviceStates();

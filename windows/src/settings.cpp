@@ -22,9 +22,9 @@ wxFileName Settings::GetDocumentsDirectoryPath()
     // Get Documents Directory
     wxString docDir = wxStandardPaths::Get().GetDocumentsDir();
 
-    // Build path: Documents/Nexora/
+    // Build path: Documents/MagicCam/
     wxFileName path(docDir, "");
-    path.AppendDir("Nexora");
+    path.AppendDir("MagicCam");
 
     // Create folder if missing
     if (!path.DirExists())

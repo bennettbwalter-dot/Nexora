@@ -6,12 +6,12 @@ set "TARGET=%~dp0softcam.dll"
 
 if not exist "%INSTALLER%" (
   echo ERROR: softcam_installer.exe was not found.
-  echo Extract the complete Nexora ZIP before running this file.
+  echo Extract the complete MagicCam ZIP before running this file.
   pause
   exit /b 1
 )
 
-echo Installing the Nexora virtual camera...
+echo Installing MagicCam Camera...
 echo.
 
 "%INSTALLER%" register "%TARGET%"

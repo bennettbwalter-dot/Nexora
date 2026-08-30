@@ -4,7 +4,7 @@ setlocal
 set "INSTALLER=%~dp0softcam_installer.exe"
 set "TARGET=%~dp0softcam.dll"
 
-echo Uninstalling the Nexora virtual camera...
+echo Uninstalling MagicCam Camera...
 echo.
 
 "%INSTALLER%" unregister "%TARGET%"

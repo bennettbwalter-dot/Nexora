@@ -4,7 +4,7 @@ setlocal enabledelayedexpansion
 :: --- Configuration ---
 set "SOURCE_DIST=dist"
 set "SOURCE_ADB=windows\adb"
-set "OUTPUT_DIR=Nexora"
+set "OUTPUT_DIR=MagicCam"
 
 :: List of scripts to copy (located in the current root dir)
 set "SCRIPTS_TO_COPY=install.bat install_apk.bat uninstall.bat"

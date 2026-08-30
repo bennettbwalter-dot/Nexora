@@ -1,4 +1,5 @@
 #pragma once
+#include "brand.h"
 
 #include <ostream>
 #include <iostream>
@@ -15,7 +16,7 @@ public:
 	static const int FILE = 1;
 	static const int DISABLED = 2;
 
-	Logger(int mode) : mode(mode), filestream("nexora.log")
+	Logger(int mode) : mode(mode), filestream(Brand::LogFile.data())
 	{
 	}
 

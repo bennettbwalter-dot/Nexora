@@ -16,7 +16,7 @@
 
     <TextView android:id="@+id/brandTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginStart="24dp" android:layout_marginTop="48dp" android:letterSpacing="0.12"
-        android:text="NEXORA" android:textColor="@color/white" android:textSize="24sp" android:textStyle="bold"
+        android:text="MAGICCAM" android:textColor="@color/white" android:textSize="24sp" android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"

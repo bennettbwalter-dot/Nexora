@@ -8,11 +8,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.godoy.nexora"
+        applicationId = "com.magiccam.app"
         minSdk = 28
         targetSdk = 35
         versionCode = 6
-        versionName = "1.3.0"
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,7 +44,7 @@ tasks.register<Copy>("copyApk") {
     dependsOn("assembleRelease")
     from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
     into("../../dist/apk")
-    rename { "Nexora-Android-v1.3.0.apk" }
+    rename { "MagicCam-Android-v0.1.0.apk" }
 }
 
 dependencies {

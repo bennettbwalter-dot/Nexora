@@ -6,3 +6,4 @@ dist
 android/local.properties
 /.worktrees/
 /vcpkg_installed/
+/build/softcam/
