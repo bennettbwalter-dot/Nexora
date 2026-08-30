@@ -53,6 +53,9 @@ class MainActivity : AppCompatActivity(), ConnectionManager.ConnectionStateCallb
             val intent = Intent(this, LogActivity::class.java)
             startActivity(intent)
         }
+        viewBinding.diagnosticsButton.setOnClickListener {
+            startActivity(Intent(this, DiagnosticsActivity::class.java))
+        }
 
         enableEdgeToEdge()
         initialize()
