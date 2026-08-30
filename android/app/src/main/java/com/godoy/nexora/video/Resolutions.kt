@@ -1,6 +1,7 @@
 package com.godoy.nexora.video
 
 import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
 import android.media.MediaCodec
 import android.util.Size
 import androidx.annotation.OptIn
@@ -9,6 +10,7 @@ import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.CameraSelector
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
+import com.godoy.nexora.capabilities.CameraCatalog
 
 fun getSupportedResolutions(
     context: Context,
@@ -18,15 +20,20 @@ fun getSupportedResolutions(
 
     cameraProviderFuture.addListener({
         try {
-            val cameraProvider = cameraProviderFuture.get()
-            val backResolutions = getResolutionsForSelector(
-                cameraProvider,
-                CameraSelector.DEFAULT_BACK_CAMERA
-            )
-            val frontResolutions = getResolutionsForSelector(
-                cameraProvider,
-                CameraSelector.DEFAULT_FRONT_CAMERA
-            )
+            cameraProviderFuture.get()
+            val cameras = CameraCatalog(context).inspect()
+            val backResolutions = cameras
+                .filter { it.target.lensFacing == CameraCharacteristics.LENS_FACING_BACK }
+                .flatMap { it.outputSizes }
+                .distinct()
+                .sortedByDescending { it.width }
+                .map { Pair(it.width, it.height) }
+            val frontResolutions = cameras
+                .filter { it.target.lensFacing == CameraCharacteristics.LENS_FACING_FRONT }
+                .flatMap { it.outputSizes }
+                .distinct()
+                .sortedByDescending { it.width }
+                .map { Pair(it.width, it.height) }
 
             onResult(backResolutions, frontResolutions)
         } catch (e: Exception) {
