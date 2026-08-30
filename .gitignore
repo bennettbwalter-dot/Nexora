@@ -4,3 +4,4 @@ dist
 .idea/
 **/build/
 android/local.properties
+/.worktrees/
