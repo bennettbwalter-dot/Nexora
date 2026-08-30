@@ -5,6 +5,8 @@ VisualStudioVersion = 17.8.34330.188
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Nexora", "Nexora.vcxproj", "{6D004760-224E-4179-9723-EEF731588902}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MagicCam.Tests", "MagicCam.Tests.vcxproj", "{A76B46E4-12DE-4CF3-99ED-5A09CB5D24A1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -13,6 +15,11 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A76B46E4-12DE-4CF3-99ED-5A09CB5D24A1}.Debug|x64.ActiveCfg = Release|x64
+		{A76B46E4-12DE-4CF3-99ED-5A09CB5D24A1}.Debug|x86.ActiveCfg = Release|x64
+		{A76B46E4-12DE-4CF3-99ED-5A09CB5D24A1}.Release|x64.ActiveCfg = Release|x64
+		{A76B46E4-12DE-4CF3-99ED-5A09CB5D24A1}.Release|x64.Build.0 = Release|x64
+		{A76B46E4-12DE-4CF3-99ED-5A09CB5D24A1}.Release|x86.ActiveCfg = Release|x64
 		{6D004760-224E-4179-9723-EEF731588902}.Debug|x64.ActiveCfg = Debug|x64
 		{6D004760-224E-4179-9723-EEF731588902}.Debug|x64.Build.0 = Debug|x64
 		{6D004760-224E-4179-9723-EEF731588902}.Debug|x86.ActiveCfg = Debug|Win32
