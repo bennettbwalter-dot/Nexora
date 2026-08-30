@@ -5,3 +5,4 @@ dist
 **/build/
 android/local.properties
 /.worktrees/
+/vcpkg_installed/
