@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.godoy.nexora.networking.StartRequest
 
 class ModeCatalogTest {
     private fun camera(
@@ -54,5 +55,14 @@ class ModeCatalogTest {
         assertFalse(result.isEmpty())
         assertTrue(result.all { it.fps in setOf(15, 24, 30, 60, 120) })
         assertTrue(result.all { VideoSize(it.width, it.height) in ModeCatalog.requestedSizes })
+    }
+
+    @Test fun `start validation distinguishes camera mode and bitrate failures`() {
+        val camera = camera()
+        val encoder = encoder(EncoderMode(1920, 1080, 30))
+        val report = CapabilityReport(listOf(camera), listOf(encoder), mapOf("0" to ModeCatalog.buildModes(camera, listOf(encoder))))
+        assertEquals(StartStatus.UNKNOWN_CAMERA, StartRequestValidator.validate(report, StartRequest("9", width=1920, height=1080, fps=30, bitrate=8_000_000)).status)
+        assertEquals(StartStatus.UNSUPPORTED_MODE, StartRequestValidator.validate(report, StartRequest("0", width=3840, height=2160, fps=30, bitrate=8_000_000)).status)
+        assertEquals(16_000_000, StartRequestValidator.validate(report, StartRequest("0", width=1920, height=1080, fps=30, bitrate=99_000_000)).appliedBitrate)
     }
 }

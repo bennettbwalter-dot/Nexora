@@ -25,7 +25,9 @@ data class StreamOptions(
     var focusMode: Int = 0,
     var h265Enabled: Boolean = false,
     var vFlipFilter: VerticalFlipFilterRender? = null,
-    var hFlipFilter: HorizontalFlipFilterRender? = null
+    var hFlipFilter: HorizontalFlipFilterRender? = null,
+    var cameraId: String? = null,
+    var physicalCameraId: String? = null
 ) {
     enum class FlipAxis { HORIZONTAL, VERTICAL }
 

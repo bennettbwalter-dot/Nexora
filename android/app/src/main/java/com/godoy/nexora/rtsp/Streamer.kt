@@ -9,6 +9,11 @@ import android.view.ViewOverlay
 import com.godoy.nexora.networking.ConnectionManager
 import com.godoy.nexora.networking.DeviceDescriptor
 import com.godoy.nexora.networking.ErrorReport
+import com.godoy.nexora.capabilities.CameraCatalog
+import com.godoy.nexora.capabilities.CapabilityReport
+import com.godoy.nexora.capabilities.EncoderCatalog
+import com.godoy.nexora.capabilities.ModeCatalog
+import android.hardware.camera2.CameraCharacteristics
 import com.godoy.nexora.util.Logger
 import com.godoy.nexora.video.filters.FilterAdjuster
 import com.godoy.nexora.video.filters.FilterRepository
@@ -30,7 +35,7 @@ import java.util.logging.Filter
 
 class Streamer(
     private var options: StreamOptions,
-    context: Context,
+    private val context: Context,
     openGlView: OpenGlView,
 ) : ConnectChecker {
 
@@ -43,6 +48,9 @@ class Streamer(
 
     private val rtspServerCamera2 = RtspServerCamera2(openGlView, this, PORT)
     private val connectionManager = ConnectionManager.getInstance()
+    private val cameras = CameraCatalog(context).inspect()
+    private val encoders = EncoderCatalog.inspect()
+    val capabilityReport = CapabilityReport(cameras, encoders, cameras.associate { it.target.cameraId to ModeCatalog.buildModes(it, encoders) })
 
     private var bitrateAdapter = BitrateAdapter {
         if (options.adaptiveBitrateEnabled) {
@@ -54,6 +62,9 @@ class Streamer(
         val connectionManager = ConnectionManager.getInstance()
         val localIpAddress = connectionManager.localIpAddress
 
+        options.cameraId = cameras.firstOrNull { it.target.lensFacing == CameraCharacteristics.LENS_FACING_BACK }?.target?.cameraId
+            ?: cameras.firstOrNull()?.target?.cameraId
+        rtspServerCamera2.setFpsListener { fps -> Logger.log("METRICS", "encodedFps=$fps bitrate=${rtspServerCamera2.bitrate}") }
         getSupportedResolutions(context) { back, front ->
             val descriptor = DeviceDescriptor(
                 android.os.Build.MODEL,
@@ -93,6 +104,19 @@ class Streamer(
                 "Can't switch camera",
                 "Resolution ({${options.width}, ${options.height}) not supported"
             ))
+        }
+    }
+
+    fun switchCamera(cameraId: String, physicalId: String? = null): Boolean {
+        return try {
+            rtspServerCamera2.switchCamera(cameraId)
+            if (physicalId != null) rtspServerCamera2.openPhysicalCamera(physicalId)
+            options.cameraId = cameraId
+            options.physicalCameraId = physicalId
+            true
+        } catch (e: CameraOpenException) {
+            Logger.log("STREAMER", "Camera unavailable: ${e.message}")
+            false
         }
     }
 
@@ -262,7 +286,13 @@ class Streamer(
 
     fun startPreview() {
         if (!rtspServerCamera2.isOnPreview) {
-            rtspServerCamera2.startPreview(options.camera, options.width, options.height)
+            val cameraId = options.cameraId
+            if (cameraId != null) {
+                rtspServerCamera2.startPreview(cameraId, options.width, options.height, options.fps, options.rotation)
+                options.physicalCameraId?.let { rtspServerCamera2.openPhysicalCamera(it) }
+            } else {
+                rtspServerCamera2.startPreview(options.camera, options.width, options.height)
+            }
         }
     }
 
@@ -273,7 +303,9 @@ class Streamer(
         Handler(Looper.getMainLooper()).post {
             val needPreviewRestart = (oldOptions.width != newOptions.width) ||
                     (oldOptions.height != newOptions.height) ||
-                    (oldOptions.camera != newOptions.camera)
+                    (oldOptions.camera != newOptions.camera) ||
+                    (oldOptions.cameraId != newOptions.cameraId) ||
+                    (oldOptions.physicalCameraId != newOptions.physicalCameraId)
 
             if (needPreviewRestart && rtspServerCamera2.isOnPreview) {
                 rtspServerCamera2.stopPreview()
@@ -291,13 +323,14 @@ class Streamer(
     private fun startStreamInternal() {
         if (!rtspServerCamera2.isStreaming) {
             try {
-                rtspServerCamera2.prepareVideo(
+                val prepared = rtspServerCamera2.prepareVideo(
                     options.width,
                     options.height,
                     options.fps,
                     options.bitrate,
                     0
                 )
+                if (!prepared) throw IllegalStateException("H.264 encoder rejected the requested mode")
                 rtspServerCamera2.startStream(URL)
                 Logger.log("STREAMER", "Stream started")
             } catch (e: Exception) {

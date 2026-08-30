@@ -9,7 +9,16 @@ enum class MagicMessageType(val id: Int) {
 }
 
 data class MagicEnvelope(val type: MagicMessageType, val payload: ByteArray)
-data class StartRequest(val cameraId: String, val width: Int, val height: Int, val fps: Int, val bitrate: Int)
+data class StartRequest(
+    val cameraId: String,
+    val physicalId: String? = null,
+    val width: Int,
+    val height: Int,
+    val fps: Int,
+    val bitrate: Int,
+    val orientation: Int = 0,
+    val mirrorOutput: Boolean = false
+)
 data class ActivationResult(val accepted: Boolean, val detail: String)
 data class StateUpdate(val cameraId: String, val width: Int, val height: Int, val fps: Int)
 data class Metrics(val decodedFps: Int, val droppedFrames: Long, val decodeLatencyMs: Int)
