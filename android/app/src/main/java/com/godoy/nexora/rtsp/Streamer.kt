@@ -56,6 +56,7 @@ class Streamer(
     val capabilityReport = CapabilityReport(cameras, encoders, cameras.associate { it.target.cameraId to ModeCatalog.buildModes(it, encoders) })
 
     private var healthSampleCounter = 0
+    private var lastWorkingMode: PreparedMode? = null
 
     private var bitrateAdapter = BitrateAdapter {
         if (options.adaptiveBitrateEnabled) {
@@ -358,6 +359,7 @@ class Streamer(
 
     private fun startStreamInternal() {
         if (!rtspServerCamera2.isStreaming) {
+            val requestedMode = PreparedMode(options.width, options.height, options.fps, options.bitrate)
             try {
                 val prepared = rtspServerCamera2.prepareVideo(
                     options.width,
@@ -367,16 +369,36 @@ class Streamer(
                     0
                 )
                 if (!prepared) throw IllegalStateException("H.264 encoder rejected the requested mode")
+                lastWorkingMode = requestedMode
                 rtspServerCamera2.startStream(URL)
                 Logger.log("STREAMER", "Stream started")
             } catch (e: Exception) {
-                Logger.log("STREAMER", "Error preparing stream")
+                Logger.log("STREAMER", "Error preparing stream: ${e.message}")
                 connectionManager.sendErrorReport(ErrorReport(
                     ErrorReport.Severity.ERROR,
                     "Can't start stream",
                     "({${options.width}, ${options.height}) @${options.fps}fps not supported"
                 ))
+                StreamModeFallback.afterFailure(requestedMode, lastWorkingMode)?.let(::startFallback)
             }
+        }
+    }
+
+    private fun startFallback(fallback: PreparedMode) {
+        Logger.log(
+            "STREAMER",
+            "Falling back from ${options.width}x${options.height} to ${fallback.width}x${fallback.height}"
+        )
+        options.width = fallback.width
+        options.height = fallback.height
+        options.fps = fallback.fps
+        options.bitrate = fallback.bitrate
+        Handler(Looper.getMainLooper()).post {
+            rtspServerCamera2.stopStream()
+            rtspServerCamera2.stopPreview()
+            startPreview()
+            applyOptionsToStream(options)
+            startStreamInternal()
         }
     }
 
