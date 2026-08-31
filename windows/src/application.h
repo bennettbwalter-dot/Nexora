@@ -9,6 +9,9 @@
 #include "rtsp/streamoptions.h"
 #include "snapshotmanager.h"
 #include "platform/adbmanager.h"
+#include <atomic>
+#include <condition_variable>
+#include <mutex>
 #include <thread>
 
 class Application : public wxApp, public Server::ConnectionListener
@@ -18,9 +21,9 @@ public:
 
 	virtual bool OnInit();
 	
-	virtual void OnDeviceConnected(DeviceDescriptor& descriptor) const override;
-	virtual void OnDeviceDisconnected(DeviceDescriptor& descriptor) const override;
-	virtual void OnDeviceErrorReported(DeviceDescriptor& descriptor, const Connection::ErrorReport& error) const override;
+	virtual void OnDeviceConnected(DeviceDescriptor& descriptor) override;
+	virtual void OnDeviceDisconnected(DeviceDescriptor& descriptor) override;
+	virtual void OnDeviceErrorReported(DeviceDescriptor& descriptor, const Connection::ErrorReport& error) override;
 
 private:
 	Window* mainWindow = nullptr;
@@ -34,6 +37,11 @@ private:
 	std::unique_ptr<AdbDeviceManager> adbManager;
 	std::thread adbWorker;
 	std::string selectedAdbSerial;
+	std::atomic_bool stopAdbWorker{false};
+	std::atomic_bool deviceConnected{false};
+	std::condition_variable adbWake;
+	std::mutex adbWakeMutex;
+	std::string preferredDeviceName;
 
 	StreamOptions& GetCurrentDeviceStreamOptions();
 	void BindEventListeners();

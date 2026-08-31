@@ -16,9 +16,9 @@ public:
 
 	struct ConnectionListener
 	{
-		virtual void OnDeviceConnected(DeviceDescriptor& descriptor) const = 0;
-		virtual void OnDeviceDisconnected(DeviceDescriptor& descriptor) const = 0;
-		virtual void OnDeviceErrorReported(DeviceDescriptor& descriptor, const Connection::ErrorReport& error) const = 0;
+		virtual void OnDeviceConnected(DeviceDescriptor& descriptor) = 0;
+		virtual void OnDeviceDisconnected(DeviceDescriptor& descriptor) = 0;
+		virtual void OnDeviceErrorReported(DeviceDescriptor& descriptor, const Connection::ErrorReport& error) = 0;
 	};
 
 	struct DeviceInfo
@@ -28,7 +28,7 @@ public:
 		unsigned short port;
 	};
 
-	Server(int port, const ConnectionListener& connectionListener);
+	Server(int port, ConnectionListener& connectionListener);
 
 	/// <summary>
 	/// Gets host device's info (name, IPv4 address and port)
@@ -42,7 +42,7 @@ public:
 private:
 	int port;
 
-	const ConnectionListener& connectionListener;
+	ConnectionListener& connectionListener;
 
 	//asio::executor_work_guard<asio::io_context::executor_type> guard;
 	asio::io_context context;

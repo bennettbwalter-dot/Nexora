@@ -11,6 +11,7 @@ public:
  explicit AdbDeviceManager(std::wstring executable): executable(std::move(executable)) {}
  std::vector<AdbDevice> List() const;
  bool Configure(const std::string& serial) const;
+ bool Launch(const std::string& serial) const;
  bool Remove(const std::string& serial) const;
 private: std::wstring executable;
  ProcessResult Run(const std::vector<std::wstring>& args) const;

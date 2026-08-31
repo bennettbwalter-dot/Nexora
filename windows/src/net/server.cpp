@@ -5,7 +5,7 @@
 
 #include <optional>
 
-Server::Server(int port, const ConnectionListener& connectionListener) :
+Server::Server(int port, ConnectionListener& connectionListener) :
 	port(port),
 	connectionListener(connectionListener),
 	acceptor(context)

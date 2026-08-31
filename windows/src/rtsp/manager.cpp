@@ -42,6 +42,12 @@ namespace RTSP
 		Start(url, descriptor.protocol(), options.resolution.first, options.resolution.second);
 	}
 
+	void Manager::DisconnectStream()
+	{
+		Stop();
+		streamingDevice = -1;
+	}
+
 	void Manager::SetResolution(unsigned short width, unsigned short height)
 	{
 		const unsigned char bytes[5] = {
