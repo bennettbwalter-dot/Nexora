@@ -305,6 +305,7 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 		case Window::MenuIDs::HIDE2TRAY:
 		{
 			Settings::Set("MINIMIZE_TASKBAR", event.IsChecked() ? 1 : 0);
+			PersistDeviceStates();
 			break;
 		}
 
@@ -313,12 +314,14 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 			Settings::Set("SHOW_STATS", event.IsChecked() ? 1 : 0);
 			mainWindow->GetStatsText()->Show(event.IsChecked());
 			mainWindow->Layout(); // Refresh layout to hide/show properly
+			PersistDeviceStates();
 			break;
 		}
 
 		case Window::MenuIDs::SAVESTATE:
 		{
 			Settings::Set("SAVE_DEVICE_STATES", event.IsChecked() ? 1 : 0);
+			PersistDeviceStates();
 			break;
 		}
 
@@ -328,6 +331,7 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 		case Window::MenuIDs::DS_QHD:
 		{
 			Settings::Set("DIRECTSHOW_RESOLUTION", event.GetId() - Window::MenuIDs::DS_SD);
+			PersistDeviceStates();
 			break;
 		}
 	}
@@ -385,10 +389,15 @@ void Application::OnWindowCloseEvent(wxCloseEvent& event)
 	rtspManager.reset();
 	server->Close();
 
-	Settings::UpdateDeviceStates(stateRegistry);
-	Settings::Save();
+	PersistDeviceStates();
 
 	event.Skip();
+}
+
+void Application::PersistDeviceStates()
+{
+	Settings::UpdateDeviceStates(stateRegistry);
+	Settings::Save();
 }
 
 void Application::StartAdbDiscovery()
@@ -468,6 +477,7 @@ void Application::ShowAdjustmentsDialog(wxCommandEvent& event)
 	});
 
 	dialog.ShowModal();
+	PersistDeviceStates();
 }
 
 void Application::ShowStreamConfigDialog(wxCommandEvent& event)
@@ -573,4 +583,5 @@ void Application::ShowStreamConfigDialog(wxCommandEvent& event)
 	});
 
 	dlg.ShowModal();
+	PersistDeviceStates();
 }

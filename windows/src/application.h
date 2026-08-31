@@ -49,5 +49,6 @@ private:
 	void OnWindowCloseEvent(wxCloseEvent& event);
 
 	void EnsureStateInitialized(std::string name, const DeviceDescriptor& descriptor);
+	void PersistDeviceStates();
 	void StartAdbDiscovery();
 };

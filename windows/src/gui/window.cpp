@@ -88,7 +88,7 @@ void Window::InitializeMenu(Server::HostInfo hostinfo)
 	auto* c2 = file->AppendCheckItem(MenuIDs::SHOWSTATS, "Show stream statistics");
 	c2->Check(Settings::Get("SHOW_STATS") == 1);
 	auto* c3 = file->AppendCheckItem(MenuIDs::SAVESTATE, "Remember device settings");
-	c3->Check(Settings::Get("SAVE_DEVICE_STATE") == 1);
+	c3->Check(Settings::Get("SAVE_DEVICE_STATES") == 1);
 
 	auto* resolutions = new wxMenu();
 	resolutions->AppendRadioItem(MenuIDs::DS_SD, "640 x 480", "Standard 4:3");
