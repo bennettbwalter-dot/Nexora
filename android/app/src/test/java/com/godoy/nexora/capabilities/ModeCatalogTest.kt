@@ -21,6 +21,18 @@ class ModeCatalogTest {
         assertEquals(listOf(StreamMode(1920, 1080, 30, CodecKind.H264, 7_776_000, 16_000_000)), result)
     }
 
+    @Test fun `native 1440p30 intersection uses 8 Mbps`() {
+        val size = VideoSize(2560, 1440)
+        val result = ModeCatalog.buildModes(
+            camera(setOf(size), listOf(30..30)),
+            listOf(encoder(EncoderMode(2560, 1440, 30)))
+        )
+        assertEquals(
+            listOf(StreamMode(2560, 1440, 30, CodecKind.H264, 8_000_000, 16_000_000)),
+            result
+        )
+    }
+
     @Test fun `missing camera size is rejected`() {
         val result = ModeCatalog.buildModes(camera(emptySet()), listOf(encoder(EncoderMode(1920, 1080, 30))))
         assertTrue(result.isEmpty())

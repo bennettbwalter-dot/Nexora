@@ -16,13 +16,13 @@ import com.godoy.nexora.capabilities.CameraCatalog
 import com.godoy.nexora.capabilities.CapabilityReport
 import com.godoy.nexora.capabilities.EncoderCatalog
 import com.godoy.nexora.capabilities.ModeCatalog
+import com.godoy.nexora.capabilities.AdvertisedResolutions
 import android.hardware.camera2.CameraCharacteristics
 import com.godoy.nexora.util.Logger
 import com.godoy.nexora.video.filters.FilterAdjuster
 import com.godoy.nexora.video.filters.FilterRepository
 import com.godoy.nexora.video.filters.custom.HorizontalFlipFilterRender
 import com.godoy.nexora.video.filters.custom.VerticalFlipFilterRender
-import com.godoy.nexora.video.getSupportedResolutions
 import com.pedro.common.ConnectChecker
 import com.pedro.common.VideoCodec
 import com.pedro.encoder.input.gl.render.filters.BaseFilterRender
@@ -73,17 +73,16 @@ class Streamer(
             Logger.log("METRICS", "encodedFps=$fps configuredBitrate=${options.bitrate}")
             if (++healthSampleCounter % 10 == 0) logDeviceHealth()
         }
-        getSupportedResolutions(context) { back, front ->
-            val descriptor = DeviceDescriptor(
-                android.os.Build.MODEL,
-                URL.replace("localhost", localIpAddress),
-                back,
-                front,
-                FilterRepository.filters
-            )
-
-            connectionManager.sendDescriptor(descriptor)
-        }
+        val back = AdvertisedResolutions.forLens(capabilityReport, CameraCharacteristics.LENS_FACING_BACK)
+        val front = AdvertisedResolutions.forLens(capabilityReport, CameraCharacteristics.LENS_FACING_FRONT)
+        val descriptor = DeviceDescriptor(
+            android.os.Build.MODEL,
+            URL.replace("localhost", localIpAddress),
+            back,
+            front,
+            FilterRepository.filters
+        )
+        connectionManager.sendDescriptor(descriptor)
     }
 
     fun stop() {
