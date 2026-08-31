@@ -7,7 +7,6 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:name=".VcApplication"
@@ -20,6 +19,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Nexora"
         tools:targetApi="31">
+        <activity
+            android:name=".DiagnosticsActivity"
+            android:exported="false" />
         <activity
             android:name=".StreamActivity"
             android:exported="false"

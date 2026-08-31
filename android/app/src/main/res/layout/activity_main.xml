@@ -16,7 +16,7 @@
 
     <TextView android:id="@+id/brandTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginStart="24dp" android:layout_marginTop="48dp" android:letterSpacing="0.12"
-        android:text="NEXORA" android:textColor="@color/white" android:textSize="24sp" android:textStyle="bold"
+        android:text="MAGICCAM" android:textColor="@color/white" android:textSize="24sp" android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
@@ -48,6 +48,11 @@
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:text="@string/connection_hint"
                 android:textColor="@color/nexora_accent" android:textSize="12sp" android:textStyle="bold" />
+            <Button android:id="@+id/wifiScanButton" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="@string/scan_wifi_qr" />
+            <Button android:id="@+id/diagnosticsButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:text="@string/camera_diagnostics" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </androidx.constraintlayout.widget.ConstraintLayout>

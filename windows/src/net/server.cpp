@@ -1,15 +1,38 @@
 #include "net/server.h"
 
 #include "logger.h"
-#include "adb.h"
 #include "net/serializer.h"
 
+#include <array>
+#include <bcrypt.h>
+#include <iomanip>
 #include <optional>
+#include <sstream>
 
-Server::Server(int port, const ConnectionListener& connectionListener) :
+#pragma comment(lib, "bcrypt.lib")
+
+namespace
+{
+	constexpr std::string_view PairingPrefix = "PAIR";
+	constexpr size_t PairingTokenLength = 32;
+
+	bool IsPrivatePeer(const asio::ip::address& address)
+	{
+		if (address.is_loopback()) return true;
+		if (!address.is_v4()) return address.is_v6() && address.to_v6().is_link_local();
+		const auto bytes = address.to_v4().to_bytes();
+		return bytes[0] == 10
+			|| (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
+			|| (bytes[0] == 192 && bytes[1] == 168)
+			|| (bytes[0] == 169 && bytes[1] == 254);
+	}
+}
+
+Server::Server(int port, ConnectionListener& connectionListener) :
 	port(port),
 	connectionListener(connectionListener),
-	acceptor(context)
+	acceptor(context),
+	pairingToken(GeneratePairingToken())
 {
 	try {
 		tcp::endpoint endpoint(tcp::v4(), port);
@@ -22,14 +45,53 @@ Server::Server(int port, const ConnectionListener& connectionListener) :
 
 		logger << "[SERVER] Initialized on port " << port << std::endl;
 		
-		adb::reverse(port);
-		adb::forward(8554);
 	}
 	catch(std::exception& e)
 	{
 		logger << "[SERVER] CRITICAL INIT ERROR: " << e.what() << std::endl;
 		throw;
 	}
+}
+
+std::string Server::GeneratePairingToken()
+{
+	std::array<unsigned char, 16> bytes{};
+	if (BCryptGenRandom(nullptr, bytes.data(), static_cast<ULONG>(bytes.size()), BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0)
+		throw std::runtime_error("Could not generate a Wi-Fi pairing token");
+	std::ostringstream token;
+	token << std::hex << std::setfill('0');
+	for (const auto byte : bytes) token << std::setw(2) << static_cast<int>(byte);
+	return token.str();
+}
+
+std::string Server::GetPairingToken() const
+{
+	std::scoped_lock lock(pairingMutex);
+	return pairingToken;
+}
+
+bool Server::AuthenticatePeer(tcp::socket& socket)
+{
+	const auto peer = socket.remote_endpoint().address();
+	if (!IsPrivatePeer(peer))
+	{
+		logger << "[SERVER] Rejected non-local peer " << peer << std::endl;
+		return false;
+	}
+	if (peer.is_loopback()) return true; // USB/ADB transport.
+
+	std::array<char, PairingPrefix.size() + PairingTokenLength> frame{};
+	asio::read(socket, asio::buffer(frame));
+	const std::string prefix(frame.data(), PairingPrefix.size());
+	const std::string supplied(frame.data() + PairingPrefix.size(), PairingTokenLength);
+	std::scoped_lock lock(pairingMutex);
+	if (prefix != PairingPrefix || supplied != pairingToken)
+	{
+		logger << "[SERVER] Rejected local peer with an invalid pairing token" << std::endl;
+		return false;
+	}
+	pairingToken = GeneratePairingToken(); // One successful Wi-Fi connection per QR code.
+	return true;
 }
 
 Server::HostInfo Server::GetHostInfo()
@@ -122,7 +184,6 @@ void Server::Close()
 
 	logger << "[SERVER] Closed.\n";
 
-	adb::kill(port);
 }
 
 void Server::TCPDoAccept()
@@ -131,6 +192,24 @@ void Server::TCPDoAccept()
 		if (!ec)
 		{
 			logger << "[SERVER] Device connected." << socket.remote_endpoint() << std::endl;
+			try
+			{
+				if (!AuthenticatePeer(socket))
+				{
+					asio::error_code closeError;
+					socket.close(closeError);
+					if (acceptor.is_open()) TCPDoAccept();
+					return;
+				}
+			}
+			catch (const std::exception& e)
+			{
+				logger << "[SERVER] Pairing handshake failed: " << e.what() << std::endl;
+				asio::error_code closeError;
+				socket.close(closeError);
+				if (acceptor.is_open()) TCPDoAccept();
+				return;
+			}
 
 			// Read the only message sent by the client (the device descriptor)
 			// We need to read this here because the connection listener

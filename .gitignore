@@ -4,3 +4,6 @@ dist
 .idea/
 **/build/
 android/local.properties
+/.worktrees/
+/vcpkg_installed/
+/build/softcam/

@@ -20,6 +20,7 @@ namespace RTSP
             int width, height;
             int fps;
             double bitrate;
+			int decodeErrors;
         };
 
         /// <summary>

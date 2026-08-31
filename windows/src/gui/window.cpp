@@ -1,4 +1,5 @@
 #include "gui/window.h"
+#include "brand.h"
 #include "settings.h"
 
 #include <wx/settings.h>
@@ -40,7 +41,7 @@ wxButton* MakeIconButton(wxWindow* parent, const wxString& icon, const wxString&
 }
 
 Window::Window(Server::HostInfo hostinfo)
-	: wxFrame(nullptr, wxID_ANY, "Nexora Studio", wxDefaultPosition, wxDefaultSize, wxDEFAULT_FRAME_STYLE)
+	: wxFrame(nullptr, wxID_ANY, Brand::WindowTitle.data(), wxDefaultPosition, wxDefaultSize, wxDEFAULT_FRAME_STYLE)
 {
 	auto* panel = new wxPanel(this, wxID_ANY);
 	panel->SetBackgroundColour(kInk);
@@ -49,7 +50,7 @@ Window::Window(Server::HostInfo hostinfo)
 
 	wxIcon icon("res/nexora.ico", wxBITMAP_TYPE_ICO);
 	taskbarIcon = new wxTaskBarIcon();
-	taskbarIcon->SetIcon(icon, "Nexora Studio");
+	taskbarIcon->SetIcon(icon, Brand::WindowTitle.data());
 	taskbarIcon->Bind(wxEVT_TASKBAR_LEFT_DCLICK, &Window::MaximizeFromTaskbar, this);
 	Bind(wxEVT_ICONIZE, &Window::MinimizeToTaskbar, this);
 	SetIcon(icon);
@@ -87,19 +88,20 @@ void Window::InitializeMenu(Server::HostInfo hostinfo)
 	auto* c2 = file->AppendCheckItem(MenuIDs::SHOWSTATS, "Show stream statistics");
 	c2->Check(Settings::Get("SHOW_STATS") == 1);
 	auto* c3 = file->AppendCheckItem(MenuIDs::SAVESTATE, "Remember device settings");
-	c3->Check(Settings::Get("SAVE_DEVICE_STATE") == 1);
+	c3->Check(Settings::Get("SAVE_DEVICE_STATES") == 1);
 
 	auto* resolutions = new wxMenu();
 	resolutions->AppendRadioItem(MenuIDs::DS_SD, "640 x 480", "Standard 4:3");
 	resolutions->AppendRadioItem(MenuIDs::DS_HD, "1280 x 720", "HD");
 	resolutions->AppendRadioItem(MenuIDs::DS_FHD, "1920 x 1080", "Full HD");
 	resolutions->AppendRadioItem(MenuIDs::DS_QHD, "3840 x 2160", "4K UHD");
+	resolutions->AppendRadioItem(MenuIDs::DS_1440P, "2560 x 1440", "1440p");
 	auto selected = Settings::Get("DIRECTSHOW_RESOLUTION");
 	resolutions->Check((selected != -1 ? selected : 0) + MenuIDs::DS_SD, true);
 	file->AppendSubMenu(resolutions, "Virtual camera resolution", "Requires restart");
 	file->AppendSeparator();
 	file->Append(wxID_EXIT, "Exit");
-	menuBar->Append(file, "Nexora");
+	menuBar->Append(file, Brand::AppName.data());
 
 	auto* connect = new wxMenu();
 	connect->Append(MenuIDs::QR, "Show QR code");
@@ -117,7 +119,7 @@ void Window::InitializeHeader(wxPanel* parent, wxBoxSizer* topsizer)
 	header->SetBackgroundColour(kSurface);
 	auto* row = new wxBoxSizer(wxHORIZONTAL);
 	auto* brand = new wxBoxSizer(wxVERTICAL);
-	auto* title = new wxStaticText(header, wxID_ANY, "NEXORA");
+	auto* title = new wxStaticText(header, wxID_ANY, Brand::AppName.data());
 	auto titleFont = title->GetFont();
 	titleFont.SetPointSize(titleFont.GetPointSize() + 5);
 	titleFont.SetWeight(wxFONTWEIGHT_BOLD);

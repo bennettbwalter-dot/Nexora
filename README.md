@@ -1,169 +1,79 @@
-<p align="center">
-  <img src="assets/brand/nexora-mark-v2.png" width="150" alt="Nexora logo">
-</p>
+# MagicCam
 
-<h1 align="center">Nexora</h1>
+MagicCam turns an Android phone into a local Windows webcam. It is free, open source, watermark-free, account-free, and USB-first. The current hardware target is the HONOR Magic V2 on Windows 11 x64.
 
-<p align="center">
-  Turn your Android phone into a low latency virtual camera for Windows, Linux and FreeBSD.
-</p>
+MagicCam is based on the MIT-licensed [Nexora](https://github.com/akashlenvo/Nexora) and VCamdroid projects. Their history and third-party notices remain credited in [ATTRIBUTION.md](ATTRIBUTION.md).
 
-<p align="center">
-  <strong>Your phone. Your camera. Connected.</strong>
-</p>
+## What works
 
-<p align="center">
-  <a href="https://github.com/akashlenvo/Nexora/releases/latest">Download</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="LICENSE">MIT License</a>
-</p>
+- Camera2 and hardware H.264 encoding on Android
+- Automatic, device-scoped ADB tunnels over USB
+- Automatic phone-app launch and stream recovery after an app stop or reconnect
+- Native Windows preview and a DirectShow device named **MagicCam Camera**
+- Persisted per-phone resolution, FPS, bitrate, codec, focus, stabilization, filter, and camera preferences
+- 1080p30 target mode, measured receiver bitrate, actual encoded/decoded FPS, dimensions, and decoder errors
+- Zoom, torch, camera swap, orientation, mirroring, snapshots, colour corrections, and OpenGL filters
+- Local Wi-Fi QR pairing with a one-use 128-bit token; public IP targets and unauthenticated connections are rejected
+- Phone battery, charging, and battery-temperature diagnostics
+- Optional dim-screen mode while streaming, with the camera session kept awake
 
-<p align="center">
-  <img src="assets/readme/nexora-preview.gif" width="900" alt="Nexora Studio preview">
-</p>
+MagicCam contains no cloud relay, analytics, advertisements, login, subscription, watermark, or forced timeout.
 
-Nexora is maintained by **Godoy** and distributed under the MIT License. It is a renamed and redesigned continuation of the MIT licensed VCamdroid project. The original authorship and third party notices are preserved in [ATTRIBUTION.md](ATTRIBUTION.md).
-
-## Features
-
-<table>
-  <tr>
-    <td><strong>USB and WiFi</strong><br>Connect through ADB or scan a QR code on your local network.</td>
-    <td><strong>Low latency video</strong><br>Hardware accelerated H.264 streaming over RTSP.</td>
-  </tr>
-  <tr>
-    <td><strong>Windows virtual camera</strong><br>Native DirectShow output for OBS, Discord, Zoom and browsers.</td>
-    <td><strong>Linux virtual camera</strong><br>Native V4L2 Loopback output through <code>/dev/video10</code>.</td>
-  </tr>
-  <tr>
-    <td><strong>Camera controls</strong><br>Switch cameras, control flash and zoom, rotate, mirror and capture snapshots.</td>
-    <td><strong>Stream controls</strong><br>Configure resolution, frame rate, bitrate, stabilization and image filters.</td>
-  </tr>
-  <tr>
-    <td><strong>Private by design</strong><br>No accounts, advertisements, tracking, watermarks or cloud streaming.</td>
-    <td><strong>Open source</strong><br>MIT licensed source code with automated builds for every platform.</td>
-  </tr>
-</table>
-
-## Supported systems
-
-<table>
-  <tr>
-    <th>System</th>
-    <th>Architecture</th>
-    <th>Virtual camera</th>
-    <th>Connection</th>
-  </tr>
-  <tr>
-    <td>Windows 10 and 11</td>
-    <td>x64</td>
-    <td>DirectShow</td>
-    <td>USB and WiFi</td>
-  </tr>
-  <tr>
-    <td>Linux Mint 22.x</td>
-    <td>x86_64</td>
-    <td>V4L2 Loopback</td>
-    <td>USB and WiFi</td>
-  </tr>
-  <tr>
-    <td>Ubuntu 24.04</td>
-    <td>x86_64</td>
-    <td>V4L2 Loopback</td>
-    <td>USB and WiFi</td>
-  </tr>
-  <tr>
-    <td>FreeBSD 15.1</td>
-    <td>amd64</td>
-    <td>webcamd V4L2 Loopback</td>
-    <td>USB and WiFi</td>
-  </tr>
-  <tr>
-    <td>Arch Linux and CachyOS</td>
-    <td>x86_64</td>
-    <td>V4L2 Loopback</td>
-    <td>USB and WiFi</td>
-  </tr>
-  <tr>
-    <td>Android</td>
-    <td>Phone camera source</td>
-    <td>Camera2 and MediaCodec</td>
-    <td>USB and WiFi</td>
-  </tr>
-</table>
-
-Windows 11, Linux Mint 22 and FreeBSD 15.1 have been tested manually, including WiFi and USB connections. Ubuntu 24.04 is validated by the automated build workflow. Arch Linux builds are validated automatically, and runtime operation has been confirmed through community testing on CachyOS.
-
-## Download and install
-
-Open the [Releases](https://github.com/akashlenvo/Nexora/releases/latest) page and download the package for your computer. The matching Android APK is included in both desktop packages.
+## Install
 
 ### Windows
 
-1. Extract the Nexora ZIP to a permanent folder.
-2. Open `install.bat` as administrator to register the virtual camera.
-3. Start `Nexora.exe` and allow it through Windows Firewall when prompted.
-4. Install the APK from the `apk` folder or run `install_apk.bat` with USB debugging enabled.
+1. Run `MagicCam-Windows-Setup.exe` and approve its Windows administrator prompt.
+2. Keep **Create a desktop shortcut** unchecked unless you want one.
+3. The setup program installs the bundled runtime and ADB files, registers **MagicCam Camera**, and creates a Start Menu shortcut.
+4. Uninstall from Windows Installed Apps; the virtual camera is unregistered automatically.
 
-### Linux Mint and Ubuntu
+### Android
 
-1. Extract `Nexora-Linux-Mint-x86_64-*.tar.gz`.
-2. Open a terminal inside the extracted directory.
-3. Run `./install.sh` to install Nexora and configure the virtual camera.
-4. Install the Android application with `./install_apk.sh`, or copy the APK from the `apk` directory to the phone.
+Install `MagicCam-Android-v0.2.0.apk`. For USB mode, enable Developer options and USB debugging, connect the phone, and approve this PC once.
 
-The installer configures **Nexora Virtual Camera** as `/dev/video10`. Secure Boot may require approval of the DKMS module during installation. More information is available in [linux/README.md](linux/README.md).
+## Connect over USB (recommended)
 
-### FreeBSD
+1. Connect the phone with a data-capable USB-C cable.
+2. Open MagicCam on Windows. It configures only this phone's ADB reverse/forward rules.
+3. MagicCam launches the Android app and restores the preferred stream automatically.
+4. Select **MagicCam Camera** in OBS, a browser, Teams, Discord, Zoom, or another DirectShow camera consumer.
 
-1. Extract `Nexora-FreeBSD-amd64-*.tar.gz`.
-2. Open a terminal inside the extracted directory and become root with `su -`.
-3. Return to the extracted directory and run `./install.sh <desktop-user>`.
-4. Log out and back in once, then install the Android app with `./install_apk.sh` or copy the bundled APK to the phone.
+If Android shows `unauthorized`, unlock the phone and approve the USB debugging prompt. If it shows `offline`, reconnect the cable and wait for Android to finish reconnecting.
 
-The installer uses CUSE and `webcamd` to expose the virtual camera as `/dev/video10`. See [freebsd/README.md](freebsd/README.md) for VirtualBox, WiFi, USB and diagnostic instructions.
+## Connect over local Wi-Fi
 
-### Arch Linux and CachyOS
+USB remains the recommended mode. To pair on Wi-Fi, put both devices on the same private network, select **QR code** in the Windows app, tap **Scan Wi-Fi QR** on Android, and aim the phone at the code. Each QR code is accepted once. Legacy `IP:port` codes, public IP targets, and clients without the token are rejected. There is no cloud relay or Internet discovery.
 
-1. Download the Arch Linux package from the latest release.
-2. Extract `Nexora-Arch-Linux-x86_64-*.tar.gz`.
-3. Open a terminal inside the extracted directory and run `./install.sh`.
-4. Reboot if DKMS was installed for the first time, then start Nexora from the application menu.
+## OBS validation
 
-The package detects the standard Arch, LTS, Zen and Hardened kernels and configures `/dev/video10`. Runtime operation has been confirmed on CachyOS. See [archlinux/README.md](archlinux/README.md) for details.
+1. Open OBS and add **Video Capture Device**.
+2. Select **MagicCam Camera**.
+3. Choose 1920×1080 and 30 FPS where available.
+4. Confirm motion in both MagicCam and OBS, then watch the MagicCam stats line for actual FPS, bitrate, and decoder errors.
 
-## Connect your phone
+The target and measured rate are different facts: low light, Camera2 auto-exposure, or phone thermal state can reduce actual FPS. MagicCam reports the measured result rather than duplicating frames or claiming the configured target.
 
-### WiFi
+## Privacy and logs
 
-Keep the phone and computer on the same local network. Open **Connect with QR** in Nexora Studio and scan the code using the Android application.
+All video stays between the phone and PC over USB or the explicitly paired local-network connection. Logs contain device/stream diagnostics, not analytics or account data. Android logs can be viewed and exported from the app; Windows writes `%LOCALAPPDATA%\MagicCam\magiccam.log`.
 
-### USB
+## Build
 
-Enable Developer options and USB debugging on Android. Connect the cable, accept the authorization prompt and open Nexora on both devices. The required ADB tunnels are configured automatically.
+See [docs/BUILDING.md](docs/BUILDING.md). Release artifacts are:
 
-Choose the phone under **Video source**. In OBS, Discord, Zoom or another application, select **Nexora Virtual Camera**.
+- `android/app/build/outputs/apk/release/app-release.apk`
+- `windows/x64/Release/MagicCam.exe`
+- `dist/apk/MagicCam-Android-v0.2.0.apk`
+- `dist/installer/MagicCam-Windows-Setup.exe`
 
-## Compatibility note
+## Current limits
 
-Always use the desktop client and Android APK from the same Nexora release. An older upstream bundle mixed incompatible protocol versions and could crash in `VCRUNTIME140.dll` while reading the phone model. Nexora includes a matching Android descriptor and a bounds checked Windows parser.
+- Windows uses the proven DirectShow backend; a Media Foundation backend is future work.
+- Phone audio and direct recording are not included.
+- 1080p60 and 4K30 require separate end-to-end Magic V2 validation before they can be claimed.
+- Elevated camera unregister remains a manual acceptance check because running it removes the active system camera.
 
-## Building from source
+## License
 
-GitHub Actions builds Android, Windows, Linux, FreeBSD and Arch Linux automatically. Local build instructions are available in [docs/BUILDING.md](docs/BUILDING.md).
-
-<p>
-  <strong>Android:</strong> <code>android/</code><br>
-  <strong>Windows:</strong> <code>windows/Nexora.sln</code><br>
-  <strong>Linux:</strong> <code>windows/CMakeLists.txt</code> and <code>linux/</code><br>
-  <strong>FreeBSD:</strong> <code>windows/CMakeLists.txt</code> and <code>freebsd/</code><br>
-  <strong>Arch Linux:</strong> <code>windows/CMakeLists.txt</code> and <code>archlinux/</code><br>
-  <strong>Brand assets:</strong> <code>assets/brand/</code><br>
-  <strong>Release workflows:</strong> <code>.github/workflows/</code>
-</p>
-
-## License and credits
-
-Nexora modifications: Copyright © 2026 Godoy.
-
-Original VCamdroid code: Copyright © 2026 darusc. DirectShow support uses the separately licensed [softcam](https://github.com/tshino/softcam) submodule by Toshihiko Shimizu. All required notices are preserved in [LICENSE](LICENSE), [ATTRIBUTION.md](ATTRIBUTION.md) and the third party source tree.
+MagicCam and its upstream foundations are distributed under the MIT License. See [LICENSE](LICENSE) and [ATTRIBUTION.md](ATTRIBUTION.md).

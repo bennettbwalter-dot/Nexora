@@ -74,7 +74,7 @@ class LogActivity : AppCompatActivity() {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Nexora Debug Logs")
+                putExtra(Intent.EXTRA_SUBJECT, "MagicCam Debug Logs")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 

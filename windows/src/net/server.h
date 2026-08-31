@@ -3,6 +3,7 @@
 #include <tuple>
 #include <thread>
 #include <asio.hpp>
+#include <mutex>
 #include <string>
 
 #include "connection.h"
@@ -16,9 +17,9 @@ public:
 
 	struct ConnectionListener
 	{
-		virtual void OnDeviceConnected(DeviceDescriptor& descriptor) const = 0;
-		virtual void OnDeviceDisconnected(DeviceDescriptor& descriptor) const = 0;
-		virtual void OnDeviceErrorReported(DeviceDescriptor& descriptor, const Connection::ErrorReport& error) const = 0;
+		virtual void OnDeviceConnected(DeviceDescriptor& descriptor) = 0;
+		virtual void OnDeviceDisconnected(DeviceDescriptor& descriptor) = 0;
+		virtual void OnDeviceErrorReported(DeviceDescriptor& descriptor, const Connection::ErrorReport& error) = 0;
 	};
 
 	struct DeviceInfo
@@ -28,12 +29,13 @@ public:
 		unsigned short port;
 	};
 
-	Server(int port, const ConnectionListener& connectionListener);
+	Server(int port, ConnectionListener& connectionListener);
 
 	/// <summary>
 	/// Gets host device's info (name, IPv4 address and port)
 	/// </summary>
 	HostInfo GetHostInfo();
+	std::string GetPairingToken() const;
 
 	void Send(int id, const unsigned char* bytes, size_t size) const;
 	void Start();
@@ -42,7 +44,7 @@ public:
 private:
 	int port;
 
-	const ConnectionListener& connectionListener;
+	ConnectionListener& connectionListener;
 
 	//asio::executor_work_guard<asio::io_context::executor_type> guard;
 	asio::io_context context;
@@ -53,8 +55,12 @@ private:
 	std::thread thread;
 
 	std::vector<std::shared_ptr<Connection>> connections;
+	mutable std::mutex pairingMutex;
+	std::string pairingToken;
 
 	void TCPDoAccept();
+	static std::string GeneratePairingToken();
+	bool AuthenticatePeer(tcp::socket& socket);
 	void OnConnectionDisconnected(std::shared_ptr<Connection> connection);
 	void OnConnectionReportingError(std::shared_ptr<Connection> connection, const uint8_t* bytes, size_t size);
 };

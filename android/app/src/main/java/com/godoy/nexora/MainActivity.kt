@@ -53,6 +53,14 @@ class MainActivity : AppCompatActivity(), ConnectionManager.ConnectionStateCallb
             val intent = Intent(this, LogActivity::class.java)
             startActivity(intent)
         }
+        viewBinding.diagnosticsButton.setOnClickListener {
+            startActivity(Intent(this, DiagnosticsActivity::class.java))
+        }
+        viewBinding.wifiScanButton.setOnClickListener {
+            isConnecting = false
+            qrscanner.start()
+            Toast.makeText(this, getString(R.string.scan_wifi_ready), Toast.LENGTH_LONG).show()
+        }
 
         enableEdgeToEdge()
         initialize()
@@ -166,7 +174,7 @@ class MainActivity : AppCompatActivity(), ConnectionManager.ConnectionStateCallb
                         .setTitle("Connect via WiFi")
                         .setMessage("Connect to ${result.address}:${result.port}?")
                         .setPositiveButton("Connect") { _, _ ->
-                            connectionManager.connect(result.address, result.port)
+                            connectionManager.connect(result.address, result.port, result.pairingToken)
                         }
                         .setNegativeButton("Cancel") { _, _ -> qrscanner.start() }
                         .show()

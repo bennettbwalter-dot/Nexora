@@ -68,10 +68,10 @@ class ConnectionManager private constructor() : Connection.Listener {
     /**
      * Connect in WIFI mode.
      */
-    fun connect(ipAddress: String, port: Int) {
+    fun connect(ipAddress: String, port: Int, pairingToken: String) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                tcpConn = TCPConnection(ipAddress, port, false, this@ConnectionManager)
+                tcpConn = TCPConnection(ipAddress, port, false, this@ConnectionManager, pairingToken)
                 connectionStateCallback?.onConnectionSuccessful(Mode.WIFI)
             } catch (e: Connection.ConnectionFailedException) {
                 Logger.log("CONNECTION MANAGER", "" + e.message)

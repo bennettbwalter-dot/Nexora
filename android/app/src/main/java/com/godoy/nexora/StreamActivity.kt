@@ -31,6 +31,17 @@ class StreamActivity : AppCompatActivity(), SurfaceHolder.Callback, ConnectionMa
 
         setContentView(viewBinding.root)
 
+        val preferences = getSharedPreferences("stream_preferences", MODE_PRIVATE)
+        viewBinding.dimScreenSwitch.isChecked = preferences.getBoolean("dim_screen", true)
+        fun applyScreenBrightness(dim: Boolean) {
+            window.attributes = window.attributes.apply { screenBrightness = if (dim) 0.08f else -1f }
+        }
+        applyScreenBrightness(viewBinding.dimScreenSwitch.isChecked)
+        viewBinding.dimScreenSwitch.setOnCheckedChangeListener { _, dim ->
+            preferences.edit().putBoolean("dim_screen", dim).apply()
+            applyScreenBrightness(dim)
+        }
+
         // Disable navigating to logs activity for now as it breaks streaming
 //        viewBinding.logReportButton.setOnClickListener {
 //            val intent = Intent(this, LogActivity::class.java)

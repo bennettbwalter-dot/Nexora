@@ -22,9 +22,9 @@ wxFileName Settings::GetDocumentsDirectoryPath()
     // Get Documents Directory
     wxString docDir = wxStandardPaths::Get().GetDocumentsDir();
 
-    // Build path: Documents/Nexora/
+    // Build path: Documents/MagicCam/
     wxFileName path(docDir, "");
-    path.AppendDir("Nexora");
+    path.AppendDir("MagicCam");
 
     // Create folder if missing
     if (!path.DirExists())
@@ -66,12 +66,19 @@ void Settings::UpdateDeviceStates(const std::map<std::string, StreamOptions>& cu
 
 void Settings::Load()
 {
-    std::ifstream f(GetConfigFilePath());
-    if (!f.is_open()) return;
-
     settings.clear();
     loadedDeviceStates.clear();
     preservedDeviceLines.clear();
+
+    // Privacy-safe local defaults for a first run. Device settings contain only
+    // camera preferences and never leave this computer.
+    settings["MINIMIZE_TASKBAR"] = 0;
+    settings["SHOW_STATS"] = 1;
+    settings["SAVE_DEVICE_STATES"] = 1;
+    settings["DIRECTSHOW_RESOLUTION"] = 2; // 1920 x 1080
+
+    std::ifstream f(GetConfigFilePath());
+    if (!f.is_open()) return;
 
     std::string line;
     std::string currentSection = "";

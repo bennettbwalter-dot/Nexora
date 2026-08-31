@@ -1,5 +1,7 @@
 # Attribution and project history
 
+MagicCam is derived from Nexora and retains the Nexora, VCamdroid, and third-party history and notices below. MagicCam-specific product branding does not alter ownership or licensing of the upstream work.
+
 Nexora is a renamed and substantially redesigned continuation of the MIT-licensed [VCamdroid](https://github.com/darusc/VCamdroid) project by darusc.
 
 The original copyright and MIT permission notice remain in `LICENSE`, as required by that license. Copyright for Nexora-specific modifications is held by Godoy. This does not transfer ownership of the original author's work.

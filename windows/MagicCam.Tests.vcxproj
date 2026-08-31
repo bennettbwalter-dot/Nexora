@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><VCProjectVersion>17.0</VCProjectVersion><ProjectGuid>{A76B46E4-12DE-4CF3-99ED-5A09CB5D24A1}</ProjectGuid><Keyword>Win32Proj</Keyword><ProjectName>MagicCam.Tests</ProjectName></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration"><ConfigurationType>Application</ConfigurationType><UseDebugLibraries>false</UseDebugLibraries><PlatformToolset>v143</PlatformToolset></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup><OutDir>$(ProjectDir)x64\Release\</OutDir><IntDir>$(ProjectDir)MagicCam.Tests\x64\Release\</IntDir></PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile><LanguageStandard>stdcpp20</LanguageStandard><ConformanceMode>true</ConformanceMode><AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <Link><SubSystem>Console</SubSystem></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup><ClCompile Include="src\net\magicprotocol.cpp" /><ClCompile Include="src\platform\adbmanager.cpp" /><ClCompile Include="src\platform\process.cpp" /><ClCompile Include="tests\magicprotocol_tests.cpp" /><ClCompile Include="tests\adbmanager_tests.cpp" /><ClCompile Include="tests\qrpixels_tests.cpp" /><ClCompile Include="tests\virtualcameraformats_tests.cpp" /></ItemGroup>
+  <ItemGroup><ClInclude Include="src\net\magicprotocol.h" /><ClInclude Include="src\platform\adbmanager.h" /><ClInclude Include="src\platform\process.h" /></ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

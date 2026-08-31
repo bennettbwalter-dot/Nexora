@@ -1,16 +1,27 @@
 #include "application.h"
+#include "brand.h"
 
 #include "gui/imgadjdlg.h"
 #include "gui/streamconfigdlg.h"
 #include "gui/devicesview.h"
 #include "gui/qrconview.h"
 #include "settings.h"
+#include "virtualcameraformats.h"
 #include "video/guipreviewscaler.h"
 #include <cmath>
 #include <iomanip>
+#include <windows.h>
 
 namespace
 {
+	std::wstring AdbExecutablePath()
+	{
+		std::wstring path(MAX_PATH, L'\0');
+		const auto length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+		path.resize(length);
+		const auto slash = path.find_last_of(L"\\/");
+		return path.substr(0, slash + 1) + L"adb\\adb.exe";
+	}
 	void ShowTaskbarNotification(Window* window, const wxString& title, const wxString& message,
 		int timeout, int icon)
 	{
@@ -35,7 +46,7 @@ Application::Application()
 	#endif
 	wxInitAllImageHandlers();
 
-	SetAppName("Nexora");
+	SetAppName(Brand::AppName.data());
 	
 	Settings::Load();
 	stateRegistry = Settings::GetDeviceStates();
@@ -46,18 +57,12 @@ bool Application::OnInit()
 	if (!wxApp::OnInit())
 		return false;
 
-	switch (Settings::Get("DIRECTSHOW_RESOLUTION") + Window::MenuIDs::DS_SD)
-	{
-		case Window::MenuIDs::DS_SD: virtualCamera = CreateVirtualCameraSink(640, 480); break;
-		case Window::MenuIDs::DS_HD: virtualCamera = CreateVirtualCameraSink(1280, 720); break;
-		case Window::MenuIDs::DS_FHD: virtualCamera = CreateVirtualCameraSink(1920, 1080); break;
-		case Window::MenuIDs::DS_QHD: virtualCamera = CreateVirtualCameraSink(3840, 2160); break;
-		default: virtualCamera = CreateVirtualCameraSink(1280, 720);
-	}
+	const auto [virtualWidth, virtualHeight] =
+		VirtualCameraResolution(Settings::Get("DIRECTSHOW_RESOLUTION"));
+	virtualCamera = CreateVirtualCameraSink(virtualWidth, virtualHeight);
 
 	try {
 		server = std::make_unique<Server>(6969, *this);
-		server->Start();
 	}
 	catch (const std::exception& e) {
 		wxMessageBox(
@@ -99,7 +104,8 @@ bool Application::OnInit()
 			{
 				std::stringstream ss;
 				// Bitrate with 1 decimal precision
-				ss << stats.width << "p  |  " << (int)std::round(stats.fps) << " fps  |  " << std::fixed << std::setprecision(1) << stats.bitrate << " Mbps";
+				ss << stats.width << " x " << stats.height << "  |  " << stats.fps << " fps  |  "
+					<< std::fixed << std::setprecision(1) << stats.bitrate << " Mbps  |  decode errors " << stats.decodeErrors;
 
 				// Safe UI update
 				mainWindow->GetEventHandler()->CallAfter([this, labelText = ss.str()]() {
@@ -114,6 +120,8 @@ bool Application::OnInit()
 	);
 
 	BindEventListeners();
+	server->Start();
+	StartAdbDiscovery();
 	mainWindow->Show();
 
 	return true;
@@ -192,41 +200,61 @@ void Application::BindEventListeners()
 	});
 }
 
-void Application::OnDeviceConnected(DeviceDescriptor& descriptor) const
+void Application::OnDeviceConnected(DeviceDescriptor& descriptor)
 {
-	ShowTaskbarNotification(mainWindow, "New stream available", "Streaming device " + descriptor.name() + " available!", 10, wxICON_INFORMATION);
-	rtspManager->AddDescriptor(descriptor);
-	UpdateAvailableDevices();
-	mainWindow->SetConnectionStatus(true, wxString::FromUTF8(descriptor.name().c_str()));
+	deviceConnected = true;
+	auto connected = descriptor;
+	CallAfter([this, connected = std::move(connected)]() mutable {
+		const auto deviceName = connected.name();
+		ShowTaskbarNotification(mainWindow, "New stream available", "Streaming device " + deviceName + " available!", 10, wxICON_INFORMATION);
+		rtspManager->AddDescriptor(connected);
+		UpdateAvailableDevices();
+		mainWindow->SetConnectionStatus(true, wxString::FromUTF8(deviceName.c_str()));
+
+		const auto& devices = rtspManager->GetDescriptors();
+		if (devices.size() == 1 || deviceName == preferredDeviceName)
+		{
+			mainWindow->GetSourceChoice()->SetSelection(static_cast<int>(devices.size()));
+			wxCommandEvent selectionEvent(wxEVT_CHOICE);
+			OnSourceChanged(selectionEvent);
+		}
+	});
 }
 
-void Application::OnDeviceDisconnected(DeviceDescriptor& descriptor) const
+void Application::OnDeviceDisconnected(DeviceDescriptor& descriptor)
 {
-	ShowTaskbarNotification(mainWindow, "Stream ended", "Streaming device " + descriptor.name() + " disconnected!", 10, wxICON_INFORMATION);
-	
-	// Check if the device that just disconnected was the active streaming device
-	// If it was reset the canvas to blank
-	int streamingDeviceId = rtspManager->GetStreamingDevice();
-	if (streamingDeviceId >= 0)
-	{
-		const auto& streamingDescriptor = rtspManager->GetDescriptors()[streamingDeviceId];
-		if (streamingDescriptor == descriptor)
-			mainWindow->GetCanvas()->Clear();
-	}
+	deviceConnected = false;
+	auto disconnected = descriptor;
+	CallAfter([this, disconnected = std::move(disconnected)]() mutable {
+		ShowTaskbarNotification(mainWindow, "Stream ended", "Streaming device " + disconnected.name() + " disconnected!", 10, wxICON_INFORMATION);
 
-	// Remove from manager
-	rtspManager->RemoveDescriptor(descriptor);
+		const int streamingDeviceId = rtspManager->GetStreamingDevice();
+		if (streamingDeviceId >= 0 && streamingDeviceId < static_cast<int>(rtspManager->GetDescriptors().size()))
+		{
+			const auto& streamingDescriptor = rtspManager->GetDescriptors()[streamingDeviceId];
+			if (streamingDescriptor == disconnected)
+			{
+				preferredDeviceName = disconnected.name();
+				rtspManager->DisconnectStream();
+				mainWindow->GetCanvas()->Clear();
+			}
+		}
 
-	// Update UI list
-	UpdateAvailableDevices();
-	mainWindow->SetConnectionStatus(!rtspManager->GetDescriptors().empty(),
-		rtspManager->GetDescriptors().empty() ? wxString{} : wxString::FromUTF8(rtspManager->GetDescriptors().front().name().c_str()));
+		rtspManager->RemoveDescriptor(disconnected);
+		UpdateAvailableDevices();
+		mainWindow->SetConnectionStatus(!rtspManager->GetDescriptors().empty(),
+			rtspManager->GetDescriptors().empty() ? wxString{} : wxString::FromUTF8(rtspManager->GetDescriptors().front().name().c_str()));
+	});
 }
 
-void Application::OnDeviceErrorReported(DeviceDescriptor& descriptor, const Connection::ErrorReport& error) const
+void Application::OnDeviceErrorReported(DeviceDescriptor& descriptor, const Connection::ErrorReport& error)
 {
-	auto icon = error.severity == Connection::ErrorReport::SEVERITY_WARNING ? wxICON_WARNING : wxICON_ERROR;
-	ShowTaskbarNotification(mainWindow, descriptor.name() + " " + error.error, error.description, 1000, icon);
+	const auto deviceName = descriptor.name();
+	const auto report = error;
+	CallAfter([this, deviceName, report]() {
+		auto icon = report.severity == Connection::ErrorReport::SEVERITY_WARNING ? wxICON_WARNING : wxICON_ERROR;
+		ShowTaskbarNotification(mainWindow, deviceName + " " + report.error, report.description, 1000, icon);
+	});
 }
 
 void Application::UpdateAvailableDevices() const
@@ -286,7 +314,7 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 		case Window::MenuIDs::QR:
 		{
 			auto info = server->GetHostInfo();
-			QrconView qrview(std::get<0>(info), std::get<1>(info), std::get<2>(info), wxSize(150, 150));
+			QrconView qrview(std::get<0>(info), std::get<1>(info), std::get<2>(info), server->GetPairingToken(), wxSize(180, 180));
 			qrview.ShowModal();
 			break;
 		}
@@ -294,6 +322,7 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 		case Window::MenuIDs::HIDE2TRAY:
 		{
 			Settings::Set("MINIMIZE_TASKBAR", event.IsChecked() ? 1 : 0);
+			PersistDeviceStates();
 			break;
 		}
 
@@ -302,12 +331,14 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 			Settings::Set("SHOW_STATS", event.IsChecked() ? 1 : 0);
 			mainWindow->GetStatsText()->Show(event.IsChecked());
 			mainWindow->Layout(); // Refresh layout to hide/show properly
+			PersistDeviceStates();
 			break;
 		}
 
 		case Window::MenuIDs::SAVESTATE:
 		{
 			Settings::Set("SAVE_DEVICE_STATES", event.IsChecked() ? 1 : 0);
+			PersistDeviceStates();
 			break;
 		}
 
@@ -315,8 +346,10 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 		case Window::MenuIDs::DS_HD:
 		case Window::MenuIDs::DS_FHD:
 		case Window::MenuIDs::DS_QHD:
+		case Window::MenuIDs::DS_1440P:
 		{
 			Settings::Set("DIRECTSHOW_RESOLUTION", event.GetId() - Window::MenuIDs::DS_SD);
+			PersistDeviceStates();
 			break;
 		}
 	}
@@ -359,6 +392,7 @@ void Application::OnSourceChanged(wxEvent& event)
 	}
 
 	rtspManager->Connect2Stream(deviceId, state);
+	preferredDeviceName = descriptor.name();
 
 	// Update UI Zoom Label to match state
 	mainWindow->GetZoomLevelLabel()->SetLabelText(wxString::Format("%.1fx", state.zoom));
@@ -368,14 +402,89 @@ void Application::OnWindowCloseEvent(wxCloseEvent& event)
 {
 	// Hide window for responsive UI close feeling
 	mainWindow->Hide();
+	stopAdbWorker = true;
+	adbWake.notify_all();
+	if (adbWorker.joinable()) adbWorker.join();
+	if (adbManager && !selectedAdbSerial.empty()) adbManager->Remove(selectedAdbSerial);
 
 	rtspManager.reset();
 	server->Close();
 
-	Settings::UpdateDeviceStates(stateRegistry);
-	Settings::Save();
+	PersistDeviceStates();
 
 	event.Skip();
+}
+
+void Application::PersistDeviceStates()
+{
+	Settings::UpdateDeviceStates(stateRegistry);
+	Settings::Save();
+}
+
+void Application::StartAdbDiscovery()
+{
+	adbManager = std::make_unique<AdbDeviceManager>(AdbExecutablePath());
+	adbWorker = std::thread([this]() {
+		std::string configuredSerial;
+		std::string previousStatus;
+		int missingConnectionPolls = 0;
+		while (!stopAdbWorker)
+		{
+			auto devices = adbManager->List();
+			const auto ready = std::find_if(devices.begin(), devices.end(), [](const AdbDevice& device) {
+				return device.state == AdbState::Authorized;
+			});
+
+			bool configured = false;
+			if (devices.size() == 1 && ready != devices.end())
+			{
+				if (configuredSerial != ready->serial)
+				{
+					configured = adbManager->Configure(ready->serial);
+					if (configured)
+					{
+						configuredSerial = ready->serial;
+						selectedAdbSerial = ready->serial;
+						adbManager->Launch(ready->serial);
+					}
+				}
+				else
+				{
+					configured = true;
+					if (deviceConnected)
+					{
+						missingConnectionPolls = 0;
+					}
+					else if (++missingConnectionPolls >= 3)
+					{
+						configured = adbManager->Configure(ready->serial);
+						if (configured) adbManager->Launch(ready->serial);
+						missingConnectionPolls = 0;
+					}
+				}
+			}
+			else
+			{
+				configuredSerial.clear();
+				selectedAdbSerial.clear();
+				missingConnectionPolls = 0;
+			}
+
+			const auto status = configured ? AdbStatusMessage(devices) :
+				(devices.size() == 1 && ready != devices.end() ? "Could not configure USB tunnels" : AdbStatusMessage(devices));
+			if (status != previousStatus)
+			{
+				previousStatus = status;
+				CallAfter([this, status]() {
+					if (mainWindow) ShowTaskbarNotification(mainWindow, "MagicCam USB", status, 8,
+						status.find("ready") != std::string::npos ? wxICON_INFORMATION : wxICON_WARNING);
+				});
+			}
+
+			std::unique_lock lock(adbWakeMutex);
+			adbWake.wait_for(lock, std::chrono::seconds(1), [this]() { return stopAdbWorker.load(); });
+		}
+	});
 }
 
 void Application::EnsureStateInitialized(std::string name, const DeviceDescriptor& descriptor)
@@ -432,6 +541,7 @@ void Application::ShowAdjustmentsDialog(wxCommandEvent& event)
 	});
 
 	dialog.ShowModal();
+	PersistDeviceStates();
 }
 
 void Application::ShowStreamConfigDialog(wxCommandEvent& event)
@@ -537,4 +647,5 @@ void Application::ShowStreamConfigDialog(wxCommandEvent& event)
 	});
 
 	dlg.ShowModal();
+	PersistDeviceStates();
 }

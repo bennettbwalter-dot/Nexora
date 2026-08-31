@@ -13,13 +13,34 @@ class QRScanner() {
 
     data class Result(
         var address: String,
-        var port: Int
+        var port: Int,
+        var pairingToken: String
     )
+
+    companion object {
+        private val addressRegex = Regex("""\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b""")
+
+        internal fun parseResult(value: String): Result? {
+            val match = Regex("""^magiccam://([^:]+):(\d{1,5})\?token=([0-9a-fA-F]{32})$""").matchEntire(value)
+                ?: return null
+            val address = match.groupValues[1]
+            val port = match.groupValues[2].toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
+            if (!address.matches(addressRegex) || !isPrivateAddress(address)) return null
+            return Result(address, port, match.groupValues[3].lowercase())
+        }
+
+        private fun isPrivateAddress(address: String): Boolean {
+            val octets = address.split('.').mapNotNull { it.toIntOrNull() }
+            if (octets.size != 4) return false
+            return octets[0] == 10 ||
+                    (octets[0] == 172 && octets[1] in 16..31) ||
+                    (octets[0] == 192 && octets[1] == 168) ||
+                    (octets[0] == 169 && octets[1] == 254)
+        }
+    }
 
     private var options: BarcodeScannerOptions
     private var scanner: BarcodeScanner
-
-    private var addressRegex = Regex("""\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b""")
 
     private var enabled = false
 
@@ -63,14 +84,4 @@ class QRScanner() {
         }
     }
 
-    private fun parseResult(value: String): Result? {
-        val splits = value.split(":")
-        if(splits.size != 2) {
-            return null
-        }
-        if(splits[0].matches(addressRegex)) {
-            return Result(splits[0], splits[1].toInt())
-        }
-        return null
-    }
 }

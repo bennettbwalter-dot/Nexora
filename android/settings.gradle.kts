@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Nexora"
+rootProject.name = "MagicCam"
 include(":app")

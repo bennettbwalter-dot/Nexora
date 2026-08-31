@@ -47,6 +47,7 @@
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
+    <TargetName>MagicCam</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
@@ -54,6 +55,7 @@
     <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
+    <TargetName>MagicCam</TargetName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -110,15 +112,18 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\include;$(ProjectDir)3rdparty\softcam\dist\include;$(ProjectDir)3rdparty\qrcodegen;$(ProjectDir)include;$(ProjectDir)res;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\include;$(ProjectDir)..\build\softcam\dist\include;$(ProjectDir)3rdparty\qrcodegen;$(ProjectDir)include;$(ProjectDir)res;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\debug\lib;$(ProjectDir)3rdparty\softcam\dist\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>softcam.lib;avformat.lib;avcodec.lib;avutil.lib;swscale.lib;swresample.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\debug\lib;$(ProjectDir)..\build\softcam\dist\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>softcam.lib;wxmsw33ud_core.lib;wxbase33ud.lib;avformat.lib;avcodec.lib;avutil.lib;swscale.lib;swresample.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>xcopy "$(ProjectDir)adb" "$(OutDir)adb\" /y /f</Command>
@@ -132,17 +137,20 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\include;$(ProjectDir)3rdparty\qrcodegen;$(ProjectDir)include;$(ProjectDir)3rdparty\softcam\dist\include;$(ProjectDir)res;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\include;$(ProjectDir)3rdparty\qrcodegen;$(ProjectDir)include;$(ProjectDir)..\build\softcam\dist\include;$(ProjectDir)res;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\lib;$(ProjectDir)3rdparty\softcam\dist\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>softcam.lib;avformat.lib;avcodec.lib;avutil.lib;swscale.lib;swresample.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\vcpkg_installed\x64-windows\lib;$(ProjectDir)..\build\softcam\dist\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>softcam.lib;wxmsw33u_core.lib;wxbase33u.lib;avformat.lib;avcodec.lib;avutil.lib;swscale.lib;swresample.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>xcopy "$(OutDir)$(TargetFileName)" "$(ProjectDir)..\dist\" /y /f
@@ -151,8 +159,8 @@ xcopy "$(ProjectDir)res" "$(ProjectDir)..\dist\res\" /y /f
 xcopy "$(ProjectDir)adb" "$(ProjectDir)..\dist\adb\" /y /f
 xcopy "$(ProjectDir)adb" "$(OutDir)adb\" /y /f
 xcopy "$(ProjectDir)..\vcpkg_installed\x64-windows\bin\*.dll" "$(ProjectDir)..\dist\" /y /f
-xcopy "$(ProjectDir)3rdparty\softcam\dist\bin\x64\softcam.dll" "$(ProjectDir)..\dist\" /y /f
-xcopy "$(ProjectDir)3rdparty\softcam\examples\softcam_installer\x64\Release\softcam_installer.exe" "$(ProjectDir)..\dist\" /y /f</Command>
+xcopy "$(ProjectDir)..\build\softcam\dist\bin\x64\softcam.dll" "$(ProjectDir)..\dist\" /y /f
+xcopy "$(ProjectDir)..\build\softcam\examples\softcam_installer\x64\Release\softcam_installer.exe" "$(ProjectDir)..\dist\" /y /f</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -166,6 +174,9 @@ xcopy "$(ProjectDir)3rdparty\softcam\examples\softcam_installer\x64\Release\soft
     <ClCompile Include="src\gui\streamconfigdlg.cpp" />
     <ClCompile Include="src\net\connection.cpp" />
     <ClCompile Include="src\net\serializer.cpp" />
+    <ClCompile Include="src\net\magicprotocol.cpp" />
+    <ClCompile Include="src\platform\adbmanager.cpp" />
+    <ClCompile Include="src\platform\process.cpp" />
     <ClCompile Include="src\rtsp\manager.cpp" />
     <ClCompile Include="src\canvas.cpp" />
     <ClCompile Include="src\main.cpp">
@@ -219,6 +230,9 @@ xcopy "$(ProjectDir)3rdparty\softcam\examples\softcam_installer\x64\Release\soft
     <ClInclude Include="src\net\connection.h" />
     <ClInclude Include="src\net\devicedescriptor.h" />
     <ClInclude Include="src\net\serializer.h" />
+    <ClInclude Include="src\net\magicprotocol.h" />
+    <ClInclude Include="src\platform\adbmanager.h" />
+    <ClInclude Include="src\platform\process.h" />
     <ClInclude Include="src\net\server.h" />
     <ClInclude Include="src\rtsp\constants.h" />
     <ClInclude Include="src\rtsp\ffmpeg.h" />

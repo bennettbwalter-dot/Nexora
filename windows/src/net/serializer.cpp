@@ -157,6 +157,7 @@ namespace Serializer
 		WriteBool(buffer, state.stabilizationEnabled);
 		WriteBool(buffer, state.flashEnabled);
 		WriteBool(buffer, state.h265Enabled);
+		WriteInt32(buffer, state.focusMode);
 
 		WriteInt16(buffer, static_cast<uint16_t>(state.filterSliderValues.size()));
 		for (const auto& [name, value] : state.filterSliderValues)

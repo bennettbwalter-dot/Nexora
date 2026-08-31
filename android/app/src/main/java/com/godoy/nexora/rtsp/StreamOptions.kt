@@ -22,10 +22,13 @@ data class StreamOptions(
     var activeEffectFilter: BaseFilterRender? = null,
     var activeCorrectionFilters: MutableSet<BaseFilterRender> = HashSet(),
     var stabilization: Boolean = false,
+    var flashEnabled: Boolean = false,
     var focusMode: Int = 0,
     var h265Enabled: Boolean = false,
     var vFlipFilter: VerticalFlipFilterRender? = null,
-    var hFlipFilter: HorizontalFlipFilterRender? = null
+    var hFlipFilter: HorizontalFlipFilterRender? = null,
+    var cameraId: String? = null,
+    var physicalCameraId: String? = null
 ) {
     enum class FlipAxis { HORIZONTAL, VERTICAL }
 
@@ -42,15 +45,17 @@ data class StreamOptions(
             val height = buffer.getInt()
 
             val camera = if (buffer.getInt() == 1) CameraHelper.Facing.BACK else CameraHelper.Facing.FRONT
-            val adaptiveBitrate = buffer.get().toInt() == 1
+            val adaptiveBitrate = buffer.getInt() == 1
 
-            val bitrate = buffer.getInt()
-            val minBitrate = buffer.getInt()
-            val maxBitrate = buffer.getInt()
+            // Desktop settings are stored and transmitted in kbps. RootEncoder
+            // expects bits per second for initial encoder preparation.
+            val bitrate = buffer.getInt() * 1024
+            val minBitrate = buffer.getInt() * 1024
+            val maxBitrate = buffer.getInt() * 1024
 
-            val stabilization = buffer.get().toInt() == 1
-            val flash = buffer.get().toInt() == 1
-            val h265 = buffer.get().toInt() == 1
+            val stabilization = buffer.getInt() == 1
+            val flash = buffer.getInt() == 1
+            val h265 = buffer.getInt() == 1
 
             val focusMode = buffer.getInt()
 
@@ -77,20 +82,20 @@ data class StreamOptions(
             val activeEffectFilter = readString()
 
             return StreamOptions(
-                camera,
-                bitrate,
-                minBitrate,
-                maxBitrate,
-                adaptiveBitrate,
-                width,
-                height,
-                fps,
-                0,
-                FilterRepository.create(activeEffectFilter),
-                filtersMap,
-                stabilization,
-                focusMode,
-                h265,
+                camera = camera,
+                bitrate = bitrate,
+                adaptiveBitrateMin = minBitrate,
+                adaptiveBitrateMax = maxBitrate,
+                adaptiveBitrateEnabled = adaptiveBitrate,
+                width = width,
+                height = height,
+                fps = fps,
+                activeEffectFilter = FilterRepository.create(activeEffectFilter),
+                activeCorrectionFilters = filtersMap,
+                stabilization = stabilization,
+                flashEnabled = flash,
+                focusMode = focusMode,
+                h265Enabled = h265,
             )
         }
     }
