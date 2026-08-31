@@ -19,7 +19,10 @@ Phone: HONOR VER-N49, serial ending `1555`
 | Phone health diagnostics | PASS | Live log reported battery 94%, charging true, and battery temperature 37–40 C |
 | Honest performance reporting | PASS | Later warm-device run reported actual 24–25 FPS at 1920×1080 rather than claiming configured 30 FPS |
 | Windows setup compilation | PASS | Inno Setup 6.7.3 produced `dist/installer/MagicCam-Windows-Setup.exe` |
-| Clean setup/uninstall cycle | MANUAL CHECK | Requires accepting the Windows UAC prompt; the current automation host is not elevated |
+| Elevated setup installation | PASS | v0.2.0 registered under Windows Installed Apps; Program Files payload and Start Menu shortcuts verified; critical installed files matched release SHA-256 hashes |
+| Isolated setup/uninstall cycle | PASS | Current-user smoke mode installed the complete payload, exited 0, uninstalled with exit 0, and removed the install directory; camera registration was intentionally skipped to preserve the active system camera |
+| Elevated camera unregister | MANUAL CHECK | The isolated cycle does not alter the active system camera; elevated unregister remains intentionally untested so the working installation is not removed |
+| Windows log location | PASS | Rebuilt app created and updated `%LOCALAPPDATA%\MagicCam\magiccam.log` when launched from the release payload |
 | OBS selection and frames | PASS | `MagicCam Camera` was selected in OBS during Phase 1 and live frames were shown |
 | Windows Camera | BLOCKED BY PERMISSION PROMPT | App launched, then requested precise-location permission; automation did not alter Windows privacy settings |
 | Edge browser | NOT YET VERIFIED | Edge is installed, but browser camera permission and source selection still need a focused test |

@@ -20,6 +20,7 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
+PrivilegesRequiredOverridesAllowed=commandline
 UninstallDisplayIcon={app}\MagicCam.exe
 LicenseFile=..\LICENSE
 CloseApplications=yes
@@ -40,8 +41,33 @@ Name: "{group}\MagicCam README"; Filename: "{app}\README.md"
 Name: "{autodesktop}\MagicCam"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\softcam_installer.exe"; Parameters: "register ""{app}\softcam.dll"""; StatusMsg: "Registering MagicCam Camera..."; Flags: runhidden waituntilterminated
+Filename: "{app}\softcam_installer.exe"; Parameters: "register ""{app}\softcam.dll"""; StatusMsg: "Registering MagicCam Camera..."; Flags: runhidden waituntilterminated; Check: ShouldRegisterCamera
 Filename: "{app}\{#AppExeName}"; Description: "Launch MagicCam"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{app}\softcam_installer.exe"; Parameters: "unregister ""{app}\softcam.dll"""; RunOnceId: "UnregisterMagicCamCamera"; Flags: runhidden waituntilterminated
+Filename: "{app}\softcam_installer.exe"; Parameters: "unregister ""{app}\softcam.dll"""; RunOnceId: "UnregisterMagicCamCamera"; Flags: runhidden waituntilterminated; Check: ShouldUnregisterCamera
+
+[UninstallDelete]
+Type: files; Name: "{app}\skip-camera-registration.flag"
+
+[Code]
+function IsCameraRegistrationSkipped: Boolean;
+begin
+  Result := ExpandConstant('{param:SkipCamera|0}') = '1';
+end;
+
+function ShouldRegisterCamera: Boolean;
+begin
+  Result := not IsCameraRegistrationSkipped;
+end;
+
+function ShouldUnregisterCamera: Boolean;
+begin
+  Result := not FileExists(ExpandConstant('{app}\skip-camera-registration.flag'));
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and IsCameraRegistrationSkipped then
+    SaveStringToFile(ExpandConstant('{app}\skip-camera-registration.flag'), 'smoke-test-only', False);
+end;

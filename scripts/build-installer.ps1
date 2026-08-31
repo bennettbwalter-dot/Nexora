@@ -1,8 +1,21 @@
 param(
-    [string]$InnoCompiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+    [string]$InnoCompiler
 )
 
 $ErrorActionPreference = 'Stop'
+$innoCandidates = @(
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+)
+if (-not $InnoCompiler) {
+    $InnoCompiler = $innoCandidates | Where-Object {
+        Test-Path -LiteralPath $_ -PathType Leaf
+    } | Select-Object -First 1
+}
+if (-not $InnoCompiler) {
+    throw "Inno Setup 6 compiler was not found. Pass its path with -InnoCompiler."
+}
+
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $scriptPath = Join-Path $repositoryRoot 'installer\MagicCam.iss'
 $apkSource = Join-Path $repositoryRoot 'android\app\build\outputs\apk\release\app-release.apk'

@@ -56,7 +56,7 @@ The target and measured rate are different facts: low light, Camera2 auto-exposu
 
 ## Privacy and logs
 
-All video stays between the phone and PC over USB or the explicitly paired local-network connection. Logs contain device/stream diagnostics, not analytics or account data. Android logs can be viewed and exported from the app; Windows writes `magiccam.log` beside the executable.
+All video stays between the phone and PC over USB or the explicitly paired local-network connection. Logs contain device/stream diagnostics, not analytics or account data. Android logs can be viewed and exported from the app; Windows writes `%LOCALAPPDATA%\MagicCam\magiccam.log`.
 
 ## Build
 
