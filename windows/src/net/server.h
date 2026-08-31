@@ -3,6 +3,7 @@
 #include <tuple>
 #include <thread>
 #include <asio.hpp>
+#include <mutex>
 #include <string>
 
 #include "connection.h"
@@ -34,6 +35,7 @@ public:
 	/// Gets host device's info (name, IPv4 address and port)
 	/// </summary>
 	HostInfo GetHostInfo();
+	std::string GetPairingToken() const;
 
 	void Send(int id, const unsigned char* bytes, size_t size) const;
 	void Start();
@@ -53,8 +55,12 @@ private:
 	std::thread thread;
 
 	std::vector<std::shared_ptr<Connection>> connections;
+	mutable std::mutex pairingMutex;
+	std::string pairingToken;
 
 	void TCPDoAccept();
+	static std::string GeneratePairingToken();
+	bool AuthenticatePeer(tcp::socket& socket);
 	void OnConnectionDisconnected(std::shared_ptr<Connection> connection);
 	void OnConnectionReportingError(std::shared_ptr<Connection> connection, const uint8_t* bytes, size_t size);
 };

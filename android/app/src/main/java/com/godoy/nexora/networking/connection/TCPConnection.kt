@@ -17,7 +17,8 @@ class TCPConnection(
     ipAddress: String,
     port: Int,
     private val isOverAdb: Boolean,
-    private val listener: Connection.Listener
+    private val listener: Connection.Listener,
+    pairingToken: String? = null
 ) : Connection() {
 
     override val maxPacketSize = 65472
@@ -38,6 +39,12 @@ class TCPConnection(
 
             outputStream = socket.getOutputStream()
             inputStream = socket.getInputStream()
+
+            if (!isOverAdb) {
+                require(pairingToken?.matches(Regex("[0-9a-f]{32}")) == true) { "Invalid Wi-Fi pairing token" }
+                outputStream!!.write("PAIR$pairingToken".toByteArray(Charsets.US_ASCII))
+                outputStream!!.flush()
+            }
 
             Logger.log("TCPConnection", "Connected to $ipAddress:$port")
 

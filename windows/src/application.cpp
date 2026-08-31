@@ -317,7 +317,7 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 		case Window::MenuIDs::QR:
 		{
 			auto info = server->GetHostInfo();
-			QrconView qrview(std::get<0>(info), std::get<1>(info), std::get<2>(info), wxSize(150, 150));
+			QrconView qrview(std::get<0>(info), std::get<1>(info), std::get<2>(info), server->GetPairingToken(), wxSize(180, 180));
 			qrview.ShowModal();
 			break;
 		}

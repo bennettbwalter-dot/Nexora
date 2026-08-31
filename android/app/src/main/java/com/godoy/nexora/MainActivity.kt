@@ -169,7 +169,7 @@ class MainActivity : AppCompatActivity(), ConnectionManager.ConnectionStateCallb
                         .setTitle("Connect via WiFi")
                         .setMessage("Connect to ${result.address}:${result.port}?")
                         .setPositiveButton("Connect") { _, _ ->
-                            connectionManager.connect(result.address, result.port)
+                            connectionManager.connect(result.address, result.port, result.pairingToken)
                         }
                         .setNegativeButton("Cancel") { _, _ -> qrscanner.start() }
                         .show()

@@ -8,7 +8,7 @@
 class QrconView : public wxDialog
 {
 public:
-	QrconView(std::string name, std::string address, std::string port, wxSize displaySize);
+	QrconView(std::string name, std::string address, std::string port, std::string pairingToken, wxSize displaySize);
 
 private:
 	qrcodegen::QrCode GenerateQRCode(std::string data);
