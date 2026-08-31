@@ -108,7 +108,8 @@ bool Application::OnInit()
 			{
 				std::stringstream ss;
 				// Bitrate with 1 decimal precision
-				ss << stats.width << "p  |  " << (int)std::round(stats.fps) << " fps  |  " << std::fixed << std::setprecision(1) << stats.bitrate << " Mbps";
+				ss << stats.width << " x " << stats.height << "  |  " << stats.fps << " fps  |  "
+					<< std::fixed << std::setprecision(1) << stats.bitrate << " Mbps  |  decode errors " << stats.decodeErrors;
 
 				// Safe UI update
 				mainWindow->GetEventHandler()->CallAfter([this, labelText = ss.str()]() {

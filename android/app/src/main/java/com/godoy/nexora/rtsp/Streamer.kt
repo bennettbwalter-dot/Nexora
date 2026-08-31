@@ -1,6 +1,9 @@
 package com.godoy.nexora.rtsp
 
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -52,6 +55,8 @@ class Streamer(
     private val encoders = EncoderCatalog.inspect()
     val capabilityReport = CapabilityReport(cameras, encoders, cameras.associate { it.target.cameraId to ModeCatalog.buildModes(it, encoders) })
 
+    private var healthSampleCounter = 0
+
     private var bitrateAdapter = BitrateAdapter {
         if (options.adaptiveBitrateEnabled) {
             rtspServerCamera2.setVideoBitrateOnFly(it)
@@ -64,7 +69,10 @@ class Streamer(
 
         options.cameraId = cameras.firstOrNull { it.target.lensFacing == CameraCharacteristics.LENS_FACING_BACK }?.target?.cameraId
             ?: cameras.firstOrNull()?.target?.cameraId
-        rtspServerCamera2.setFpsListener { fps -> Logger.log("METRICS", "encodedFps=$fps configuredBitrate=${options.bitrate}") }
+        rtspServerCamera2.setFpsListener { fps ->
+            Logger.log("METRICS", "encodedFps=$fps configuredBitrate=${options.bitrate}")
+            if (++healthSampleCounter % 10 == 0) logDeviceHealth()
+        }
         getSupportedResolutions(context) { back, front ->
             val descriptor = DeviceDescriptor(
                 android.os.Build.MODEL,
@@ -105,6 +113,16 @@ class Streamer(
                 "Resolution ({${options.width}, ${options.height}) not supported"
             ))
         }
+    }
+
+    private fun logDeviceHealth() {
+        val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return
+        val level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+        val percent = if (level >= 0) level * 100 / scale else -1
+        val temperature = battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0
+        val plugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        Logger.log("HEALTH", "battery=$percent% charging=$plugged batteryTempC=$temperature")
     }
 
     fun switchCamera(cameraId: String, physicalId: String? = null): Boolean {
@@ -241,7 +259,8 @@ class Streamer(
      */
     fun setBitrate(bitrate: Int) {
         options.adaptiveBitrateEnabled = false
-        rtspServerCamera2.setVideoBitrateOnFly(bitrate * 1024)
+        options.bitrate = bitrate * 1024
+        rtspServerCamera2.setVideoBitrateOnFly(options.bitrate)
     }
 
     fun setAdaptiveBitrate(min: Int, max: Int) {
@@ -254,6 +273,7 @@ class Streamer(
     }
 
     fun setStabilization(enabled: Boolean) {
+        options.stabilization = enabled
         when (enabled) {
             true -> rtspServerCamera2.enableVideoStabilization()
             false -> rtspServerCamera2.disableVideoStabilization()
@@ -261,13 +281,24 @@ class Streamer(
     }
 
     fun setFlash(enabled: Boolean) {
-        when (enabled) {
-            true -> rtspServerCamera2.enableLantern()
-            false -> rtspServerCamera2.disableLantern()
+        try {
+            when (enabled) {
+                true -> rtspServerCamera2.enableLantern()
+                false -> rtspServerCamera2.disableLantern()
+            }
+            options.flashEnabled = enabled
+        } catch (e: Exception) {
+            Logger.log("STREAMER", "Torch unavailable: ${e.message}")
+            connectionManager.sendErrorReport(ErrorReport(
+                ErrorReport.Severity.WARNING,
+                "Torch unavailable",
+                "The selected camera does not support the requested torch state."
+            ))
         }
     }
 
     fun setFocus(mode: Int) {
+        options.focusMode = mode
         when (mode) {
             0 -> rtspServerCamera2.enableAutoFocus()
             1 -> rtspServerCamera2.disableAutoFocus()
@@ -275,6 +306,7 @@ class Streamer(
     }
 
     fun setH265Codec(enabled: Boolean) {
+        options.h265Enabled = enabled
         val codec = if (enabled) VideoCodec.H265 else VideoCodec.H264
         rtspServerCamera2.setVideoCodec(codec)
 
@@ -298,6 +330,11 @@ class Streamer(
 
     fun startStream(newOptions: StreamOptions) {
         val oldOptions = this.options
+        // Camera IDs are discovered locally and are intentionally not part of
+        // the legacy desktop activation packet. Preserve the selected target
+        // so startPreview can request the exact FPS-aware Camera2 path.
+        newOptions.cameraId = oldOptions.cameraId
+        newOptions.physicalCameraId = oldOptions.physicalCameraId
         this.options = newOptions
 
         Handler(Looper.getMainLooper()).post {

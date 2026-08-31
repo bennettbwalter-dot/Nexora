@@ -1,5 +1,6 @@
 #include "rtsp/receiver.h"
 #include "logger.h"
+#include <cmath>
 
 namespace RTSP
 {
@@ -166,7 +167,7 @@ namespace RTSP
 		int currentWidth = -1;
 		int currentHeight = -1;
 
-		Stats stats = {0, 0, 0};
+		Stats stats = {0, 0, 0, 0, 0};
 		auto lastStatsTime = std::chrono::steady_clock::now();
 		int64_t byteAccumulator = 0;
 		int frameAccumulator = 0;
@@ -193,6 +194,7 @@ namespace RTSP
 
 			if (avcodec_send_packet(codecCtx, pPacket) != 0)
 			{
+				stats.decodeErrors++;
 				av_packet_unref(pPacket);
 				continue;
 			}
@@ -201,8 +203,8 @@ namespace RTSP
 			{
 				// Accumulate frame count (for fps)
 				frameAccumulator++;
-				stats.width = pFrame->height;
-				stats.height = pFrame->width;
+				stats.width = pFrame->width;
+				stats.height = pFrame->height;
 
 				if (onFrameReceivedCallback) 
 				{
@@ -215,8 +217,9 @@ namespace RTSP
 
 			if (duration >= 1000)
 			{
-				stats.fps = frameAccumulator / (duration / 1000);
-				stats.bitrate = (byteAccumulator * 8.0) / 1000000 / (duration / 1000);
+				const auto seconds = duration / 1000.0;
+				stats.fps = static_cast<int>(std::round(frameAccumulator / seconds));
+				stats.bitrate = (byteAccumulator * 8.0) / 1000000 / seconds;
 
 				if (onStatsReceivedCallback)
 				{
