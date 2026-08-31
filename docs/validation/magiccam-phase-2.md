@@ -21,7 +21,9 @@ Phone: HONOR VER-N49, serial ending `1555`
 | Windows setup compilation | PASS | Inno Setup 6.7.3 produced `dist/installer/MagicCam-Windows-Setup.exe` |
 | Clean setup/uninstall cycle | MANUAL CHECK | Requires accepting the Windows UAC prompt; the current automation host is not elevated |
 | OBS selection and frames | PASS | `MagicCam Camera` was selected in OBS during Phase 1 and live frames were shown |
-| Browser/Teams/Discord/Zoom | NOT YET VERIFIED | Validate only applications installed and sign-in ready on this Windows host |
+| Windows Camera | BLOCKED BY PERMISSION PROMPT | App launched, then requested precise-location permission; automation did not alter Windows privacy settings |
+| Edge browser | NOT YET VERIFIED | Edge is installed, but browser camera permission and source selection still need a focused test |
+| Teams/Discord/Zoom | NOT AVAILABLE FOR TEST | No targetable installed desktop windows were available on this host |
 | 1080p60 | NEEDS MAGIC V2 HARDWARE TEST | Do not claim until a complete capture/encode/receive/virtual-camera run passes |
 | 4K30 | NEEDS MAGIC V2 HARDWARE TEST | Do not claim until a complete capture/encode/receive/virtual-camera run passes |
 
