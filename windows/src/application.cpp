@@ -67,7 +67,6 @@ bool Application::OnInit()
 
 	try {
 		server = std::make_unique<Server>(6969, *this);
-		server->Start();
 	}
 	catch (const std::exception& e) {
 		wxMessageBox(
@@ -82,7 +81,6 @@ bool Application::OnInit()
 	}
 
 	mainWindow = new Window(server->GetHostInfo());
-	StartAdbDiscovery();
 	if (virtualCamera && !virtualCamera->IsReady())
 	{
 		wxMessageBox(
@@ -125,6 +123,8 @@ bool Application::OnInit()
 	);
 
 	BindEventListeners();
+	server->Start();
+	StartAdbDiscovery();
 	mainWindow->Show();
 
 	return true;
