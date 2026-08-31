@@ -8,6 +8,8 @@
 #include "virtualcamera.h"
 #include "rtsp/streamoptions.h"
 #include "snapshotmanager.h"
+#include "platform/adbmanager.h"
+#include <thread>
 
 class Application : public wxApp, public Server::ConnectionListener
 {
@@ -29,6 +31,9 @@ private:
 	std::unique_ptr<RTSP::Manager> rtspManager;
 	std::unique_ptr<VirtualCameraSink> virtualCamera;
 	SnapshotManager snapshotManager;
+	std::unique_ptr<AdbDeviceManager> adbManager;
+	std::thread adbWorker;
+	std::string selectedAdbSerial;
 
 	StreamOptions& GetCurrentDeviceStreamOptions();
 	void BindEventListeners();
@@ -44,4 +49,5 @@ private:
 	void OnWindowCloseEvent(wxCloseEvent& event);
 
 	void EnsureStateInitialized(std::string name, const DeviceDescriptor& descriptor);
+	void StartAdbDiscovery();
 };

@@ -1,7 +1,6 @@
 #include "net/server.h"
 
 #include "logger.h"
-#include "adb.h"
 #include "net/serializer.h"
 
 #include <optional>
@@ -22,8 +21,6 @@ Server::Server(int port, const ConnectionListener& connectionListener) :
 
 		logger << "[SERVER] Initialized on port " << port << std::endl;
 		
-		adb::reverse(port);
-		adb::forward(8554);
 	}
 	catch(std::exception& e)
 	{
@@ -122,7 +119,6 @@ void Server::Close()
 
 	logger << "[SERVER] Closed.\n";
 
-	adb::kill(port);
 }
 
 void Server::TCPDoAccept()

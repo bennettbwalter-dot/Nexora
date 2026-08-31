@@ -175,6 +175,8 @@ xcopy "$(ProjectDir)..\build\softcam\examples\softcam_installer\x64\Release\soft
     <ClCompile Include="src\net\connection.cpp" />
     <ClCompile Include="src\net\serializer.cpp" />
     <ClCompile Include="src\net\magicprotocol.cpp" />
+    <ClCompile Include="src\platform\adbmanager.cpp" />
+    <ClCompile Include="src\platform\process.cpp" />
     <ClCompile Include="src\rtsp\manager.cpp" />
     <ClCompile Include="src\canvas.cpp" />
     <ClCompile Include="src\main.cpp">
@@ -229,6 +231,8 @@ xcopy "$(ProjectDir)..\build\softcam\examples\softcam_installer\x64\Release\soft
     <ClInclude Include="src\net\devicedescriptor.h" />
     <ClInclude Include="src\net\serializer.h" />
     <ClInclude Include="src\net\magicprotocol.h" />
+    <ClInclude Include="src\platform\adbmanager.h" />
+    <ClInclude Include="src\platform\process.h" />
     <ClInclude Include="src\net\server.h" />
     <ClInclude Include="src\rtsp\constants.h" />
     <ClInclude Include="src\rtsp\ffmpeg.h" />

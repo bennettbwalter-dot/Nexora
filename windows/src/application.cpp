@@ -9,9 +9,18 @@
 #include "video/guipreviewscaler.h"
 #include <cmath>
 #include <iomanip>
+#include <windows.h>
 
 namespace
 {
+	std::wstring AdbExecutablePath()
+	{
+		std::wstring path(MAX_PATH, L'\0');
+		const auto length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+		path.resize(length);
+		const auto slash = path.find_last_of(L"\\/");
+		return path.substr(0, slash + 1) + L"adb\\adb.exe";
+	}
 	void ShowTaskbarNotification(Window* window, const wxString& title, const wxString& message,
 		int timeout, int icon)
 	{
@@ -73,6 +82,7 @@ bool Application::OnInit()
 	}
 
 	mainWindow = new Window(server->GetHostInfo());
+	StartAdbDiscovery();
 	if (virtualCamera && !virtualCamera->IsReady())
 	{
 		wxMessageBox(
@@ -369,6 +379,8 @@ void Application::OnWindowCloseEvent(wxCloseEvent& event)
 {
 	// Hide window for responsive UI close feeling
 	mainWindow->Hide();
+	if (adbWorker.joinable()) adbWorker.join();
+	if (adbManager && !selectedAdbSerial.empty()) adbManager->Remove(selectedAdbSerial);
 
 	rtspManager.reset();
 	server->Close();
@@ -377,6 +389,29 @@ void Application::OnWindowCloseEvent(wxCloseEvent& event)
 	Settings::Save();
 
 	event.Skip();
+}
+
+void Application::StartAdbDiscovery()
+{
+	adbManager = std::make_unique<AdbDeviceManager>(AdbExecutablePath());
+	adbWorker = std::thread([this]() {
+		auto devices = adbManager->List();
+		const auto ready = std::find_if(devices.begin(), devices.end(), [](const AdbDevice& device) {
+			return device.state == AdbState::Authorized;
+		});
+		bool configured = false;
+		if (devices.size() == 1 && ready != devices.end())
+		{
+			configured = adbManager->Configure(ready->serial);
+			if (configured) selectedAdbSerial = ready->serial;
+		}
+		const auto status = configured ? AdbStatusMessage(devices) :
+			(devices.size() == 1 && ready != devices.end() ? "Could not configure USB tunnels" : AdbStatusMessage(devices));
+		CallAfter([this, status]() {
+			if (mainWindow) ShowTaskbarNotification(mainWindow, "MagicCam USB", status, 8,
+				status.find("ready") != std::string::npos ? wxICON_INFORMATION : wxICON_WARNING);
+		});
+	});
 }
 
 void Application::EnsureStateInitialized(std::string name, const DeviceDescriptor& descriptor)
