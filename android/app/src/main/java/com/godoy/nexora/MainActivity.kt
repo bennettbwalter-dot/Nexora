@@ -56,6 +56,11 @@ class MainActivity : AppCompatActivity(), ConnectionManager.ConnectionStateCallb
         viewBinding.diagnosticsButton.setOnClickListener {
             startActivity(Intent(this, DiagnosticsActivity::class.java))
         }
+        viewBinding.wifiScanButton.setOnClickListener {
+            isConnecting = false
+            qrscanner.start()
+            Toast.makeText(this, getString(R.string.scan_wifi_ready), Toast.LENGTH_LONG).show()
+        }
 
         enableEdgeToEdge()
         initialize()

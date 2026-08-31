@@ -4,6 +4,8 @@
     <string name="scan_title">Connect to MagicCam</string>
     <string name="scan_help">Open the QR code on your computer and place it inside the frame.</string>
     <string name="connection_hint">USB is detected automatically · Wi-Fi uses QR</string>
+    <string name="scan_wifi_qr">Scan Wi-Fi QR</string>
+    <string name="scan_wifi_ready">Wi-Fi scanner ready — point the camera at the QR code</string>
     <string name="camera_diagnostics">Camera diagnostics</string>
     <string name="copy_diagnostics">Copy</string>
     <string name="save_diagnostics">Save</string>

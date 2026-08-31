@@ -48,6 +48,9 @@
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:text="@string/connection_hint"
                 android:textColor="@color/nexora_accent" android:textSize="12sp" android:textStyle="bold" />
+            <Button android:id="@+id/wifiScanButton" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="@string/scan_wifi_qr" />
             <Button android:id="@+id/diagnosticsButton" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="10dp" android:text="@string/camera_diagnostics" />
         </LinearLayout>

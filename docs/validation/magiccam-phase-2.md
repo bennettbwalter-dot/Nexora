@@ -14,7 +14,8 @@ Phone: HONOR VER-N49, serial ending `1555`
 | USB app-stop recovery | PASS | Android PID changed `32171` to `408`; Windows logged disconnect, cleanup, reconnect, and decoding restart while remaining responsive |
 | Recovered stream format | PASS | ffprobe: H.264, 1920×1080; Android reported 30–31 encoded FPS during the recovery run |
 | Secure Wi-Fi rejection | PASS | Connection from host LAN address `192.168.1.191` with an invalid token was rejected and logged |
-| Positive Wi-Fi QR scan | MANUAL CHECK | Requires aiming the phone at the newly generated QR code on the Windows display |
+| Positive Wi-Fi QR scan | PASS | Physical scan from phone `192.168.1.175` used the one-time token; ADB showed no USB device; Windows established LAN control and RTSP sessions and decoded 1920×1080 at 24 FPS / 4.3 Mbps with zero decode errors |
+| QR scanner recovery | PASS | Android exposes an enabled `Scan Wi-Fi QR` action; Windows QR rendering now includes the required four-module white quiet zone and nearest-neighbor scaling |
 | Live correction filter | PASS | Brightness moved 50% to 60%; preview changed immediately; stream remained 1920×1080 with 0 decoder errors; reset to 50% afterward |
 | Phone health diagnostics | PASS | Live log reported battery 94%, charging true, and battery temperature 37–40 C |
 | Honest performance reporting | PASS | Later warm-device run reported actual 24–25 FPS at 1920×1080 rather than claiming configured 30 FPS |

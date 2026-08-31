@@ -12,7 +12,7 @@
     <ClCompile><LanguageStandard>stdcpp20</LanguageStandard><ConformanceMode>true</ConformanceMode><AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
     <Link><SubSystem>Console</SubSystem></Link>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="src\net\magicprotocol.cpp" /><ClCompile Include="src\platform\adbmanager.cpp" /><ClCompile Include="src\platform\process.cpp" /><ClCompile Include="tests\magicprotocol_tests.cpp" /><ClCompile Include="tests\adbmanager_tests.cpp" /></ItemGroup>
+  <ItemGroup><ClCompile Include="src\net\magicprotocol.cpp" /><ClCompile Include="src\platform\adbmanager.cpp" /><ClCompile Include="src\platform\process.cpp" /><ClCompile Include="tests\magicprotocol_tests.cpp" /><ClCompile Include="tests\adbmanager_tests.cpp" /><ClCompile Include="tests\qrpixels_tests.cpp" /></ItemGroup>
   <ItemGroup><ClInclude Include="src\net\magicprotocol.h" /><ClInclude Include="src\platform\adbmanager.h" /><ClInclude Include="src\platform\process.h" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

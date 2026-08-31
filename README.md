@@ -43,7 +43,7 @@ If Android shows `unauthorized`, unlock the phone and approve the USB debugging 
 
 ## Connect over local Wi-Fi
 
-USB remains the recommended mode. To pair on Wi-Fi, put both devices on the same private network, select **QR code** in the Windows app, and scan it with MagicCam on Android. Each QR code is accepted once. Legacy `IP:port` codes, public IP targets, and clients without the token are rejected. There is no cloud relay or Internet discovery.
+USB remains the recommended mode. To pair on Wi-Fi, put both devices on the same private network, select **QR code** in the Windows app, tap **Scan Wi-Fi QR** on Android, and aim the phone at the code. Each QR code is accepted once. Legacy `IP:port` codes, public IP targets, and clients without the token are rejected. There is no cloud relay or Internet discovery.
 
 ## OBS validation
 
@@ -72,7 +72,7 @@ See [docs/BUILDING.md](docs/BUILDING.md). Release artifacts are:
 - Windows uses the proven DirectShow backend; a Media Foundation backend is future work.
 - Phone audio and direct recording are not included.
 - 1080p60 and 4K30 require separate end-to-end Magic V2 validation before they can be claimed.
-- A positive Wi-Fi QR scan and a clean UAC installer/uninstaller cycle are manual acceptance checks.
+- Elevated camera unregister remains a manual acceptance check because running it removes the active system camera.
 
 ## License
 
