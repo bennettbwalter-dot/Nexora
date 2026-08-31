@@ -64,7 +64,7 @@ class Streamer(
 
         options.cameraId = cameras.firstOrNull { it.target.lensFacing == CameraCharacteristics.LENS_FACING_BACK }?.target?.cameraId
             ?: cameras.firstOrNull()?.target?.cameraId
-        rtspServerCamera2.setFpsListener { fps -> Logger.log("METRICS", "encodedFps=$fps bitrate=${rtspServerCamera2.bitrate}") }
+        rtspServerCamera2.setFpsListener { fps -> Logger.log("METRICS", "encodedFps=$fps configuredBitrate=${options.bitrate}") }
         getSupportedResolutions(context) { back, front ->
             val descriptor = DeviceDescriptor(
                 android.os.Build.MODEL,
@@ -355,6 +355,7 @@ class Streamer(
         }
 
         setStabilization(options.stabilization)
+        setFlash(options.flashEnabled)
         setFocus(options.focusMode)
         rtspServerCamera2.setVideoCodec(if (options.h265Enabled) VideoCodec.H265 else VideoCodec.H264)
 
@@ -380,7 +381,7 @@ class Streamer(
 
     /**
      * Calculate the optimal bitrate for given resolution and fps.
-     * Uses 1080p 30fps @ 4000Mbps as a standard reference
+     * Uses 1080p 30fps @ 6 Mbps as a standard reference
      */
     private fun calculateOptimalBitrate(width: Int, height: Int, fps: Int): Int {
         val targetPixelCount = width.toLong() * height.toLong() * fps
