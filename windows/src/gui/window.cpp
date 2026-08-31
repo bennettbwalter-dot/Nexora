@@ -95,6 +95,7 @@ void Window::InitializeMenu(Server::HostInfo hostinfo)
 	resolutions->AppendRadioItem(MenuIDs::DS_HD, "1280 x 720", "HD");
 	resolutions->AppendRadioItem(MenuIDs::DS_FHD, "1920 x 1080", "Full HD");
 	resolutions->AppendRadioItem(MenuIDs::DS_QHD, "3840 x 2160", "4K UHD");
+	resolutions->AppendRadioItem(MenuIDs::DS_1440P, "2560 x 1440", "1440p");
 	auto selected = Settings::Get("DIRECTSHOW_RESOLUTION");
 	resolutions->Check((selected != -1 ? selected : 0) + MenuIDs::DS_SD, true);
 	file->AppendSubMenu(resolutions, "Virtual camera resolution", "Requires restart");

@@ -21,6 +21,7 @@ public:
 		static const int DS_HD = 106;
 		static const int DS_FHD = 107;
 		static const int DS_QHD = 108;
+		static const int DS_1440P = 109;
 	};
 
 	Window(Server::HostInfo hostInfo);

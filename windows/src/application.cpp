@@ -6,6 +6,7 @@
 #include "gui/devicesview.h"
 #include "gui/qrconview.h"
 #include "settings.h"
+#include "virtualcameraformats.h"
 #include "video/guipreviewscaler.h"
 #include <cmath>
 #include <iomanip>
@@ -56,14 +57,9 @@ bool Application::OnInit()
 	if (!wxApp::OnInit())
 		return false;
 
-	switch (Settings::Get("DIRECTSHOW_RESOLUTION") + Window::MenuIDs::DS_SD)
-	{
-		case Window::MenuIDs::DS_SD: virtualCamera = CreateVirtualCameraSink(640, 480); break;
-		case Window::MenuIDs::DS_HD: virtualCamera = CreateVirtualCameraSink(1280, 720); break;
-		case Window::MenuIDs::DS_FHD: virtualCamera = CreateVirtualCameraSink(1920, 1080); break;
-		case Window::MenuIDs::DS_QHD: virtualCamera = CreateVirtualCameraSink(3840, 2160); break;
-		default: virtualCamera = CreateVirtualCameraSink(1280, 720);
-	}
+	const auto [virtualWidth, virtualHeight] =
+		VirtualCameraResolution(Settings::Get("DIRECTSHOW_RESOLUTION"));
+	virtualCamera = CreateVirtualCameraSink(virtualWidth, virtualHeight);
 
 	try {
 		server = std::make_unique<Server>(6969, *this);
@@ -350,6 +346,7 @@ void Application::OnMenuEvent(wxCommandEvent& event)
 		case Window::MenuIDs::DS_HD:
 		case Window::MenuIDs::DS_FHD:
 		case Window::MenuIDs::DS_QHD:
+		case Window::MenuIDs::DS_1440P:
 		{
 			Settings::Set("DIRECTSHOW_RESOLUTION", event.GetId() - Window::MenuIDs::DS_SD);
 			PersistDeviceStates();
